@@ -9,7 +9,7 @@
   ******************************************************************************
   * @attention
   *
-  * Copyright (c) 2018(-2021) STMicroelectronics.
+  * Copyright (c) 2018 STMicroelectronics.
   * All rights reserved.
   *
   * This software is licensed under terms that can be found in the LICENSE file
@@ -27,14 +27,14 @@ extern "C" {
 #endif
 
 /* Includes ------------------------------------------------------------------*/
-/*#include "stm32xxxx_ll_bus.h" */ /* Uncomment and rename the stm32xxxx_ll_XXX.h header
+/* #include "stm32xxxx_ll_bus.h" */ /* Uncomment and rename the stm32xxxx_ll_XXX.h header
                                       files according your device family */
-/*#include "stm32xxxx_ll_dma.h"    */
-/*#include "stm32xxxx_ll_gpio.h"   */
-/*#include "stm32xxxx_ll_rcc.h"    */
-/*#include "stm32xxxx_ll_usart.h"  */
+/* #include "stm32xxxx_ll_dma.h"    */
+/* #include "stm32xxxx_ll_gpio.h"   */
+/* #include "stm32xxxx_ll_rcc.h"    */
+/* #include "stm32xxxx_ll_usart.h"  */
 #if defined(LPUART1)
-/*#include "stm32xxxx_ll_lpuart.h" */
+/* #include "stm32xxxx_ll_lpuart.h" */
 #endif /* LPUART1 */
 /* Private typedef -----------------------------------------------------------*/
 /* Private function prototypes -----------------------------------------------*/
@@ -105,6 +105,9 @@ extern "C" {
 #define TRACER_EMB_TX_DMA_ACTIVE_FLAG                LL_DMA_IsActiveFlag_TC7
 #define TRACER_EMB_TX_DMA_CLEAR_FLAG                 LL_DMA_ClearFlag_TC7
 #define TRACER_EMB_TX_DMA_PRIORITY                   0
+
+/*Uncomment this define only if a particular location of TRACER_ContextTypedef_t structrure is needed */
+/* #define TRACER_EMB_STRUCTURE_MEMORY_LOCATION         "memory_zone" */
 #endif  /* TRACER_EMB_DMA_MODE == 1UL */
 
 #ifdef __cplusplus

@@ -7,7 +7,7 @@
   ******************************************************************************
   * @attention
   *
-  * Copyright (c) 2018(-2021) STMicroelectronics.
+  * Copyright (c) 2018 STMicroelectronics.
   * All rights reserved.
   *
   * This software is licensed under terms that can be found in the LICENSE file
@@ -53,6 +53,12 @@ extern "C" {
   * @retval None
   */
 void            TRACER_EMB_Init(void);
+
+/**
+  * @brief  Deinitialize the TRACE module
+  * @retval None
+  */
+void            TRACER_EMB_DeInit(void);
 
 /**
   * @brief  Add information in debug trace buffer

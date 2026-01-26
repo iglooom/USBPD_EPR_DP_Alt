@@ -120,14 +120,14 @@ USBPD_StatusTypeDef USBPD_DPM_InitCore(void)
   {
     USBPD_DPM_SetupNewPower,
     USBPD_DPM_HardReset,
-    USBPD_DPM_EvaluatePowerRoleSwap,
+    NULL,
     USBPD_DPM_Notification,
     USBPD_DPM_ExtendedMessageReceived,
     USBPD_DPM_GetDataInfo,
     USBPD_DPM_SetDataInfo,
     USBPD_DPM_EvaluateRequest,
-    USBPD_DPM_SNK_EvaluateCapabilities,
-    USBPD_DPM_PowerRoleSwap,
+    NULL,
+    NULL,
     USBPD_PE_TaskWakeUp,
 #if defined(_VCONN_SUPPORT)
     USBPD_DPM_EvaluateVconnSwap,
@@ -317,7 +317,7 @@ DEF_TASK_FUNCTION(USBPD_PE_Task)
       OS_TASK_SUSPEND(OS_TASK_GETID());
     }
 
-    _timing = USBPD_PE_StateMachine_DRP(_port);
+    _timing = USBPD_PE_StateMachine_SRC(_port);
  /* _DRP || ( _SRC && _SNK) */
 
     OS_GETMESSAGE_QUEUE(PEQueueId[_port], _timing);

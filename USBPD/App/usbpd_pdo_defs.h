@@ -34,8 +34,8 @@
 /* USER CODE END Includes */
 
 /* Define   ------------------------------------------------------------------*/
-#define PORT0_NB_SOURCEPDO         1U   /* Number of Source PDOs (applicable for port 0)   */
-#define PORT0_NB_SINKPDO           1U   /* Number of Sink PDOs (applicable for port 0)     */
+#define PORT0_NB_SOURCEPDO         4U   /* Number of Source PDOs (applicable for port 0)   */
+#define PORT0_NB_SINKPDO           0U   /* Number of Sink PDOs (applicable for port 0)     */
 /* USER CODE BEGIN Define */
 
 /* USER CODE END Define */
@@ -109,15 +109,36 @@ uint32_t PORT0_PDO_ListSRC[USBPD_MAX_NB_PDO] =
 
     /* Common definitions applicable to all PDOs, defined only in PDO 1 */
     USBPD_PDO_SRC_FIXED_UNCHUNK_NOT_SUPPORTED      | /* Unchunked Extended Messages */
-    USBPD_PDO_SRC_FIXED_DRD_SUPPORTED          | /* Dual-Role Data              */
+    USBPD_PDO_SRC_FIXED_DRD_NOT_SUPPORTED          | /* Dual-Role Data              */
     USBPD_PDO_SRC_FIXED_USBCOMM_NOT_SUPPORTED      | /* USB Communications          */
     USBPD_PDO_SRC_FIXED_EXT_POWER_NOT_AVAILABLE    | /* External Power              */
     USBPD_PDO_SRC_FIXED_USBSUSPEND_NOT_SUPPORTED   | /* USB Suspend Supported		 */
-    USBPD_PDO_SRC_FIXED_DRP_SUPPORTED            /* Dual-Role Power             */
+    USBPD_PDO_SRC_FIXED_DRP_NOT_SUPPORTED            /* Dual-Role Power             */
   ),
-  /* PDO 2 */ (0x00000000U),
-  /* PDO 3 */ (0x00000000U),
-  /* PDO 4 */ (0x00000000U),
+  /* PDO 2 */
+  (
+    USBPD_PDO_TYPE_FIXED                        | /* Fixed supply                */
+
+    USBPD_PDO_SRC_FIXED_SET_VOLTAGE(9000U)         | /* Voltage in mV               */
+    USBPD_PDO_SRC_FIXED_SET_MAX_CURRENT(3000U)     | /* Max current in mA           */
+    USBPD_PDO_SRC_FIXED_PEAKCURRENT_EQUAL            /* Peak Current info           */
+  ),
+  /* PDO 3 */
+  (
+    USBPD_PDO_TYPE_FIXED                        | /* Fixed supply                */
+
+    USBPD_PDO_SRC_FIXED_SET_VOLTAGE(15000U)         | /* Voltage in mV               */
+    USBPD_PDO_SRC_FIXED_SET_MAX_CURRENT(3000U)     | /* Max current in mA           */
+    USBPD_PDO_SRC_FIXED_PEAKCURRENT_EQUAL            /* Peak Current info           */
+  ),
+  /* PDO 4 */
+  (
+    USBPD_PDO_TYPE_FIXED                        | /* Fixed supply                */
+
+    USBPD_PDO_SRC_FIXED_SET_VOLTAGE(20000U)         | /* Voltage in mV               */
+    USBPD_PDO_SRC_FIXED_SET_MAX_CURRENT(3000U)     | /* Max current in mA           */
+    USBPD_PDO_SRC_FIXED_PEAKCURRENT_EQUAL            /* Peak Current info           */
+  ),
   /* PDO 5 */ (0x00000000U),
   /* PDO 6 */ (0x00000000U),
   /* PDO 7 */ (0x00000000U),
@@ -126,21 +147,7 @@ uint32_t PORT0_PDO_ListSRC[USBPD_MAX_NB_PDO] =
 /* Definition of Sink PDO for Port 0 */
 uint32_t PORT0_PDO_ListSNK[USBPD_MAX_NB_PDO] =
 {
-  /* PDO 1 */
-  (
-    USBPD_PDO_TYPE_FIXED                 | /* Fixed supply PDO            */
-
-    USBPD_PDO_SNK_FIXED_SET_VOLTAGE(5000U)         | /* Voltage in mV               */
-    USBPD_PDO_SNK_FIXED_SET_OP_CURRENT(300U)     | /* Operating current in  mA            */
-
-    /* Common definitions applicable to all PDOs, defined only in PDO 1 */
-    USBPD_PDO_SNK_FIXED_FRS_NOT_SUPPORTED          | /* Fast Role Swap				 */
-    USBPD_PDO_SNK_FIXED_DRD_SUPPORTED          | /* Dual-Role Data              */
-    USBPD_PDO_SNK_FIXED_USBCOMM_NOT_SUPPORTED      | /* USB Communications          */
-    USBPD_PDO_SNK_FIXED_EXT_POWER_NOT_AVAILABLE    | /* External Power              */
-    USBPD_PDO_SNK_FIXED_HIGHERCAPAB_SUPPORTED   | /* Higher Capability           */
-    USBPD_PDO_SNK_FIXED_DRP_SUPPORTED            /* Dual-Role Power             */
-  ),
+  /* PDO 1 */ (0x00000000U),
   /* PDO 2 */ (0x00000000U),
   /* PDO 3 */ (0x00000000U),
   /* PDO 4 */ (0x00000000U),

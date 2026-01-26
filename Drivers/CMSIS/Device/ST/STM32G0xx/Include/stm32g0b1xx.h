@@ -3982,9 +3982,6 @@ typedef struct
 #define FLASH_SR_CFGBSY_Pos                    (18U)
 #define FLASH_SR_CFGBSY_Msk                    (0x1UL << FLASH_SR_CFGBSY_Pos)   /*!< 0x00040000 */
 #define FLASH_SR_CFGBSY                        FLASH_SR_CFGBSY_Msk
-#define FLASH_SR_PESD_Pos                      (19U)
-#define FLASH_SR_PESD_Msk                      (0x1UL << FLASH_SR_PESD_Pos)   /*!< 0x00080000 */
-#define FLASH_SR_PESD                          FLASH_SR_PESD_Msk
 
 /*******************  Bits definition for FLASH_CR register  ******************/
 #define FLASH_CR_PG_Pos                        (0U)
@@ -6137,6 +6134,12 @@ typedef struct
 #define RCC_CFGR_SW_0                  (0x1UL << RCC_CFGR_SW_Pos)              /*!< 0x00000001 */
 #define RCC_CFGR_SW_1                  (0x2UL << RCC_CFGR_SW_Pos)              /*!< 0x00000002 */
 #define RCC_CFGR_SW_2                  (0x4UL << RCC_CFGR_SW_Pos)              /*!< 0x00000004 */
+
+#define RCC_CFGR_SW_HSISYS             (0x00000000UL)                          /*!< HSISYS oscillator selection as system clock */
+#define RCC_CFGR_SW_HSE                (0x00000001UL)                          /*!< HSE oscillator selection as system clock */
+#define RCC_CFGR_SW_PLLRCLK            (0x00000002UL)                          /*!< PLLRCLK selection as system clock */
+#define RCC_CFGR_SW_LSI                (0x00000003UL)                          /*!< LSI oscillator selection as system clock */
+#define RCC_CFGR_SW_LSE                (0x00000004UL)                          /*!< LSE oscillator selection as system clock */
 
 /*!< SWS configuration */
 #define RCC_CFGR_SWS_Pos               (3U)
