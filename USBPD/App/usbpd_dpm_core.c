@@ -356,12 +356,8 @@ void USBPD_DPM_CADCallback(uint8_t PortNum, USBPD_CAD_EVENT State, CCxPin_TypeDe
   (void)(Cc);
   switch (State)
   {
-
     case USBPD_CAD_EVENT_ATTEMC :
     {
-#if defined(_VCONN_SUPPORT)
-      DPM_Params[PortNum].VconnStatus = USBPD_TRUE;
-#endif /* _VCONN_SUPPORT */
       USBPD_DPM_UserCableDetection(PortNum, USBPD_CAD_EVENT_ATTEMC);
       DPM_StartPETask(PortNum);
       break;

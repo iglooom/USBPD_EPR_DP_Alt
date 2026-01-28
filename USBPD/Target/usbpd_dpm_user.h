@@ -68,6 +68,12 @@ typedef struct
   uint32_t                      DPM_NumberOfRcvSNKPDO;                   /*!< The number of received Sink Power Data Objects from port Partner (when Port partner is a Sink or a DRP port). */
   uint32_t                      DPM_ListOfRcvSRCPDO[USBPD_MAX_NB_PDO];   /*!< The list of received Source Power Data Objects from Port partner     */
   uint32_t                      DPM_NumberOfRcvSRCPDO;                   /*!< The number of received Source Power Data Objects from port Partner  (when Port partner is a Source or a DRP port). */
+#if defined(USBPDCORE_EPR)
+  uint32_t                      DPM_ListOfRcvSNKPDO_EPR[USBPD_MAX_NB_EPRPDO]; /*!< The list of received EPR Sink Power Data Objects from port partner. */
+  uint32_t                      DPM_NumberOfRcvSNKPDO_EPR;                   /*!< The number of received EPR Sink Power Data Objects from port partner. */
+  uint32_t                      DPM_ListOfRcvSRCPDO_EPR[USBPD_MAX_NB_EPRPDO]; /*!< The list of received EPR Source Power Data Objects from port partner. */
+  uint32_t                      DPM_NumberOfRcvSRCPDO_EPR;                   /*!< The number of received EPR Source Power Data Objects from port partner. */
+#endif /* USBPDCORE_EPR */
   uint32_t                      DPM_RcvRequestDOMsg;                     /*!< Received request Power Data Object message from the port Partner     */
   uint32_t                      DPM_RequestDOMsgPrevious;                /*!< Previous Request Power Data Object message to be sent                */
 

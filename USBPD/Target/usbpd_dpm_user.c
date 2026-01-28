@@ -239,6 +239,9 @@ void USBPD_DPM_UserCableDetection(uint8_t PortNum, USBPD_CAD_EVENT State)
   {
   case USBPD_CAD_EVENT_ATTEMC:
   case USBPD_CAD_EVENT_ATTACHED:
+#if defined(_VCONN_SUPPORT)
+      DPM_Params[PortNum].VconnStatus = USBPD_TRUE;
+#endif /* _VCONN_SUPPORT */
     /* Format and send a notification to GUI if enabled */
     if (NULL != DPM_GUI_FormatAndSendNotification)
     {
@@ -420,6 +423,12 @@ void USBPD_DPM_GetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
       USBPD_PWR_IF_GetPortPDOs(PortNum, DataId, Ptr, Size);
       *Size *= 4;
     break;
+#if defined(USBPDCORE_EPR)
+  case USBPD_CORE_DATATYPE_SRC_PDO_EPR:       /*!< Handling of port EPR Source PDO                     */
+      USBPD_PWR_IF_GetPortPDOs(PortNum, DataId, Ptr, Size);
+      *Size *= 4;
+    break;
+#endif /* USBPDCORE_EPR */
 //  case USBPD_CORE_PPS_STATUS:                 /*!< PPS Status message content                          */
     // break;
 //  case USBPD_CORE_SNK_EXTENDED_CAPA:          /*!< Retrieve of Sink Extended capability message content*/
@@ -526,6 +535,33 @@ void USBPD_DPM_SetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
         }
       }
       break;
+#if defined(USBPDCORE_EPR)
+    case USBPD_CORE_DATATYPE_RCV_SNK_PDO_EPR :
+      if (Size <= (USBPD_MAX_NB_EPRPDO * 4))
+      {
+        uint8_t* rdo;
+        DPM_Ports[PortNum].DPM_NumberOfRcvSNKPDO_EPR = (Size / 4);
+        for (uint32_t index = 0; index < (Size / 4); index++)
+        {
+          rdo = (uint8_t*)&DPM_Ports[PortNum].DPM_ListOfRcvSNKPDO_EPR[index];
+          (void)memcpy(rdo, (Ptr + (index * 4u)), (4u * sizeof(uint8_t)));
+        }
+      }
+      break;
+
+    case USBPD_CORE_DATATYPE_RCV_SRC_PDO_EPR :
+      if (Size <= (USBPD_MAX_NB_EPRPDO * 4))
+      {
+        uint8_t* rdo;
+        DPM_Ports[PortNum].DPM_NumberOfRcvSRCPDO_EPR = (Size / 4);
+        for (uint32_t index = 0; index < (Size / 4); index++)
+        {
+          rdo = (uint8_t*)&DPM_Ports[PortNum].DPM_ListOfRcvSRCPDO_EPR[index];
+          (void)memcpy(rdo, (Ptr + (index * 4u)), (4u * sizeof(uint8_t)));
+        }
+      }
+      break;
+#endif /* USBPDCORE_EPR */
 
   case USBPD_CORE_PPS_STATUS :
     {

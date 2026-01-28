@@ -47,6 +47,7 @@
 /* USER CODE BEGIN Define */
 /* Section where Define can be added */
 #define _VDM
+#define _VCONN_SUPPORT
 /* USER CODE END Define */
 
 /* Exported typedef ----------------------------------------------------------*/
@@ -90,6 +91,8 @@ USBPD_SettingsTypeDef       DPM_Settings[USBPD_PORT_COUNT] =
       .Is_GetCountryInfo_Supported      = USBPD_FALSE,  /*!< Country_Info message supported or not by DPM */
       .Is_SecurityRequest_Supported     = USBPD_FALSE,  /*!< Security_Response message supported or not by DPM */
       .Is_FirmUpdateRequest_Supported   = USBPD_FALSE,  /*!< Firmware update response message supported by PE */
+      .Is_EPR_Supported_SNK             = USBPD_FALSE,  /*!< EPR support for sink role */
+      .Is_EPR_Supported_SRC             = USBPD_TRUE,   /*!< EPR support for source role */
       .Is_GetBattery_Supported          = USBPD_FALSE,  /*!< Get Battery Capabitity and Status messages supported by PE */
     },
 

@@ -37,7 +37,7 @@ extern "C" {
 #include "usbpd_pwr_if.h"
 
 /* USER CODE BEGIN Includes */
-
+#define _VCONN_SUPPORT
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
