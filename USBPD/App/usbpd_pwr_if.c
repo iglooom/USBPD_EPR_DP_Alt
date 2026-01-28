@@ -277,6 +277,11 @@ void USBPD_PWR_IF_GetPortPDOs(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef D
       *Size = USBPD_NbPDO[1];
       memcpy(Ptr,PORT0_PDO_ListSRC, sizeof(uint32_t) * USBPD_NbPDO[1]);
     }
+    else
+    {
+      *Size = USBPD_NbPDO[0];
+      memcpy(Ptr,PORT0_PDO_ListSNK, sizeof(uint32_t) * USBPD_NbPDO[0]);
+    }
 /* USER CODE BEGIN USBPD_PWR_IF_GetPortPDOs */
 //  if (DataId == USBPD_CORE_DATATYPE_SRC_PDO)
 //   {

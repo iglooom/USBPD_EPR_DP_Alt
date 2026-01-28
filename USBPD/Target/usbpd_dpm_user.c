@@ -179,10 +179,10 @@ USBPD_StatusTypeDef USBPD_DPM_UserInit(void)
   {
     return USBPD_ERROR;
   }
-  // if (USBPD_OK != USBPD_VDM_UserInit(USBPD_PORT_0))
-  // {
-  //   return USBPD_ERROR;
-  // }
+  if (USBPD_OK != USBPD_VDM_UserInit(USBPD_PORT_0))
+  {
+    return USBPD_ERROR;
+  }
   return USBPD_OK;
 /* USER CODE END USBPD_DPM_UserInit */
 }
@@ -384,6 +384,18 @@ USBPD_StatusTypeDef USBPD_DPM_SetupNewPower(uint8_t PortNum)
 /* USER CODE BEGIN USBPD_DPM_SetupNewPower */
   return USBPD_PWR_IF_SetProfile(PortNum);
 /* USER CODE END USBPD_DPM_SetupNewPower */
+}
+
+/**
+  * @brief  Evaluate the swap request from PE.
+  * @param  PortNum The current port number
+  * @retval USBPD_ACCEPT, USBPD_WAIT, USBPD_REJECT
+  */
+USBPD_StatusTypeDef USBPD_DPM_EvaluatePowerRoleSwap(uint8_t PortNum)
+{
+/* USER CODE BEGIN USBPD_DPM_EvaluatePowerRoleSwap */
+  return USBPD_ACCEPT;
+/* USER CODE END USBPD_DPM_EvaluatePowerRoleSwap */
 }
 
 /**
@@ -668,6 +680,80 @@ USBPD_StatusTypeDef USBPD_DPM_EvaluateRequest(uint8_t PortNum, USBPD_CORE_PDO_Ty
 }
 
 /**
+  * @brief  Evaluate received Capabilities Message from Source port and prepare the request message
+  * @param  PortNum         Port number
+  * @param  PtrRequestData  Pointer on selected request data object
+  * @param  PtrPowerObjectType  Pointer on the power data object
+  * @retval None
+  */
+void USBPD_DPM_SNK_EvaluateCapabilities(uint8_t PortNum, uint32_t *PtrRequestData, USBPD_CORE_PDO_Type_TypeDef *PtrPowerObjectType)
+{
+/* USER CODE BEGIN USBPD_DPM_SNK_EvaluateCapabilities */
+  USBPD_PDO_TypeDef  fixed_pdo;
+  USBPD_SNKRDO_TypeDef rdo;
+  USBPD_HandleTypeDef *pdhandle = &DPM_Ports[PortNum];
+  USBPD_USER_SettingsTypeDef *puser = (USBPD_USER_SettingsTypeDef *)&DPM_USER_Settings[PortNum];
+  USBPD_DPM_SNKPowerRequestDetails_TypeDef snkpowerrequestdetails;
+  uint32_t pdoindex, size;
+  uint32_t snkpdolist[USBPD_MAX_NB_PDO];
+  USBPD_PDO_TypeDef snk_fixed_pdo;
+
+  snkpowerrequestdetails.RequestedVoltageInmVunits = 0;
+  snkpowerrequestdetails.OperatingCurrentInmAunits = 0;
+
+  /* USBPD_DPM_EvaluateCapabilities: Port Partner Requests Max Voltage */
+
+  /* Find the Pdo index for the requested voltage */
+  pdoindex = DPM_FindVoltageIndex(PortNum, &snkpowerrequestdetails, USBPD_DPM_PDO_Sel_Method);
+
+  /* Initialize RDO */
+  rdo.d32 = 0;
+
+  /* If no valid SNK PDO or if no SRC PDO match found (index>=nb of valid received SRC PDOs or function returned DPM_NO_SRC_PDO_FOUND*/
+  if (pdoindex >= pdhandle->DPM_NumberOfRcvSRCPDO)
+  {
+#if defined(_TRACE)
+    USBPD_TRACE_Add(USBPD_TRACE_DEBUG, PortNum, 0, (uint8_t *) "PE_EvaluateCapability: could not find desired voltage", sizeof("PE_EvaluateCapability: could not find desired voltage"));
+#endif /* _TRACE */
+    fixed_pdo.d32 = pdhandle->DPM_ListOfRcvSRCPDO[0];
+    /* Read SNK PDO list for retrieving useful data to fill in RDO */
+    USBPD_PWR_IF_GetPortPDOs(PortNum, USBPD_CORE_DATATYPE_SNK_PDO, (uint8_t*)&snkpdolist[0], &size);
+    /* Store value of 1st SNK PDO (Fixed) in local variable */
+    snk_fixed_pdo.d32 = snkpdolist[0];
+    rdo.FixedVariableRDO.ObjectPosition = 1;
+    rdo.FixedVariableRDO.OperatingCurrentIn10mAunits  = fixed_pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
+    rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = fixed_pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
+    rdo.FixedVariableRDO.CapabilityMismatch = 1;
+    rdo.FixedVariableRDO.USBCommunicationsCapable = snk_fixed_pdo.SNKFixedPDO.USBCommunicationsCapable;
+    DPM_Ports[PortNum].DPM_RequestedCurrent = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits;
+
+    pdhandle->DPM_RequestDOMsg = rdo.d32;
+    *PtrPowerObjectType = USBPD_CORE_PDO_TYPE_FIXED;
+    *PtrRequestData     = rdo.d32;
+    pdhandle->DPM_RequestedVoltage = 5000;
+    return;
+  }
+  DPM_SNK_BuildRDOfromSelectedPDO(PortNum, pdoindex, &snkpowerrequestdetails,&rdo, PtrPowerObjectType);
+
+  *PtrRequestData = pdhandle->DPM_RequestDOMsg;
+/* USER CODE END USBPD_DPM_SNK_EvaluateCapabilities */
+}
+
+/**
+  * @brief  Power role swap status update
+  * @param  PortNum Port number
+  * @param  CurrentRole the current role
+  * @param  Status status on power role swap event
+  * @retval None
+  */
+void USBPD_DPM_PowerRoleSwap(uint8_t PortNum, USBPD_PortPowerRole_TypeDef CurrentRole, USBPD_PRS_Status_TypeDef Status)
+{
+/* USER CODE BEGIN USBPD_DPM_PowerRoleSwap */
+  DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_DPM_PowerRoleSwap");
+/* USER CODE END USBPD_DPM_PowerRoleSwap */
+}
+
+/**
   * @brief  Callback to be used by PE to evaluate a Vconn swap
   * @param  PortNum Port number
   * @retval USBPD_ACCEPT, USBPD_REJECT, USBPD_WAIT
@@ -897,8 +983,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestDataRoleSwap(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestPowerRoleSwap(uint8_t PortNum)
 {
-  DPM_USER_ERROR_TRACE(PortNum, USBPD_ERROR, "PRS not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_PR_SWAP, USBPD_SOPTYPE_SOP);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "PRS not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1098,8 +1185,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestGetSourceCapabilityExt(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGetSinkCapabilityExt(uint8_t PortNum)
 {
-  DPM_USER_ERROR_TRACE(PortNum, USBPD_ERROR, "GET_SINK_CAPA_EXT not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SNK_CAPEXT, USBPD_SOPTYPE_SOP);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SINK_CAPA_EXT not accepted by the stack");
+  return _status;
 }
 
 /**
