@@ -138,7 +138,10 @@ USBPD_StatusTypeDef USBPD_DPM_InitCore(void)
 #endif /* _VCONN_SUPPORT */
     USBPD_DPM_EnterErrorRecovery,
     USBPD_DPM_EvaluateDataRoleSwap,
-    USBPD_DPM_IsPowerReady
+    USBPD_DPM_IsPowerReady,
+#if  defined(USBPDCORE_EPR)
+USBPD_DPM_RequestWhatToDo,
+#endif /* USBPDCORE_USBDATA */
   };
 
   static const USBPD_CAD_Callbacks CAD_cbs =

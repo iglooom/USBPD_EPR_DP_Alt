@@ -1352,7 +1352,14 @@ USBPD_StatusTypeDef USBPD_DPM_RequestSecurityRequest(uint8_t PortNum)
   */
 
 /* USER CODE BEGIN USBPD_USER_PRIVATE_FUNCTIONS */
-/* USER CODE BEGIN USBPD_USER_PRIVATE_FUNCTIONS */
+#if defined(USBPDCORE_USBDATA) || defined(USBPDCORE_EPR)
+uint32_t USBPD_DPM_RequestWhatToDo(uint8_t PortNum, uint32_t Id)
+{
+  DPM_USER_DEBUG_TRACE(PortNum, "USBPD_DPM_RequestWhatToDo");
+  return USBPD_ACCEPT;
+}
+#endif /* USBPDCORE_USBDATA || USBPDCORE_EPR */
+
 /**
   * @brief  Examinate a given SRC PDO to check if matching with SNK capabilities.
   * @param  PortNum             Port number
@@ -1829,16 +1836,16 @@ static uint32_t DPM_FindVoltageIndex(uint32_t PortNum, USBPD_DPM_SNKPowerRequest
     }
   }
 
-  // /* If a suitable PDO was found */
-  // if (curr_index != DPM_NO_SRC_PDO_FOUND)
-  // {
-  //   /* Fill the request power details */
-  //   PtrRequestPowerDetails->MaxOperatingCurrentInmAunits = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits;
-  //   PtrRequestPowerDetails->OperatingCurrentInmAunits    = (1000U * selpower) / reqvoltage;
-  //   PtrRequestPowerDetails->MaxOperatingPowerInmWunits   = puser->DPM_SNKRequestedPower.MaxOperatingPowerInmWunits;
-  //   PtrRequestPowerDetails->OperatingPowerInmWunits      = selpower;
-  //   PtrRequestPowerDetails->RequestedVoltageInmVunits    = reqvoltage;
-  // }
+  /* If a suitable PDO was found */
+  if (curr_index != DPM_NO_SRC_PDO_FOUND)
+  {
+    /* Fill the request power details */
+    PtrRequestPowerDetails->MaxOperatingCurrentInmAunits = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits;
+    PtrRequestPowerDetails->OperatingCurrentInmAunits    = (1000U * selpower) / reqvoltage;
+    PtrRequestPowerDetails->MaxOperatingPowerInmWunits   = puser->DPM_SNKRequestedPower.MaxOperatingPowerInmWunits;
+    PtrRequestPowerDetails->OperatingPowerInmWunits      = selpower;
+    PtrRequestPowerDetails->RequestedVoltageInmVunits    = reqvoltage;
+  }
 
   return curr_index;
 }
@@ -1856,111 +1863,111 @@ void DPM_SNK_BuildRDOfromSelectedPDO(uint8_t PortNum, uint8_t IndexSrcPDO,
                                      USBPD_DPM_SNKPowerRequestDetails_TypeDef *PtrRequestPowerDetails,
                                      USBPD_SNKRDO_TypeDef* Rdo, USBPD_CORE_PDO_Type_TypeDef *PtrPowerObject)
 {
-//   uint32_t mv = 0, mw = 0, ma = 0, size;
-//   USBPD_PDO_TypeDef  pdo;
-//   USBPD_SNKRDO_TypeDef rdo;
-//   USBPD_HandleTypeDef *pdhandle = &DPM_Ports[PortNum];
-//   USBPD_USER_SettingsTypeDef *puser = (USBPD_USER_SettingsTypeDef *)&DPM_USER_Settings[PortNum];
-//   uint32_t snkpdolist[USBPD_MAX_NB_PDO];
-//   USBPD_PDO_TypeDef snk_fixed_pdo;
-//   /* Initialize RDO */
-//   rdo.d32 = 0;
-//   /* Read SNK PDO list for retrieving useful data to fill in RDO */
-//   USBPD_PWR_IF_GetPortPDOs(PortNum, USBPD_CORE_DATATYPE_SNK_PDO, (uint8_t*)&snkpdolist[0], &size);
-//   /* Store value of 1st SNK PDO (Fixed) in local variable */
-//   snk_fixed_pdo.d32 = snkpdolist[0];
-//   /* Set common fields in RDO */
-//   pdo.d32 = pdhandle->DPM_ListOfRcvSRCPDO[0];
-//   rdo.GenericRDO.USBCommunicationsCapable     = snk_fixed_pdo.SNKFixedPDO.USBCommunicationsCapable;
-//   if (USBPD_SPECIFICATION_REV2 < DPM_Params[PortNum].PE_SpecRevision)
-//   {
-//     rdo.FixedVariableRDO.UnchunkedExtendedMessage = DPM_Settings[PortNum].PE_PD3_Support.d.PE_UnchunkSupport;
-//     DPM_Params[PortNum].PE_UnchunkSupport   = USBPD_FALSE;
-//     /* Set unchuncked bit if supported by port partner;*/
-//     if (USBPD_TRUE == pdo.SRCFixedPDO.UnchunkedExtendedMessage)
-//     {
-//       DPM_Params[PortNum].PE_UnchunkSupport   = USBPD_TRUE;
-//     }
-//   }
-//   /* If no valid SNK PDO or if no SRC PDO match found (index>=nb of valid received SRC PDOs */
-//   if ((size < 1) || (IndexSrcPDO >= pdhandle->DPM_NumberOfRcvSRCPDO))
-//   {
-//     /* USBPD_DPM_EvaluateCapabilities: Mismatch, could not find desired pdo index */
-// #ifdef _TRACE
-//     USBPD_TRACE_Add(USBPD_TRACE_DEBUG, PortNum, 0, (uint8_t *)"DPM_SNK_BuildRDOfromSelectedPDO: Pb in SRC PDO selection",
-//                     sizeof("DPM_SNK_BuildRDOfromSelectedPDO: Pb in SRC PDO selection"));
-// #endif /* _TRACE */
-//     rdo.FixedVariableRDO.ObjectPosition = 1;
-//     rdo.FixedVariableRDO.OperatingCurrentIn10mAunits  = pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
-//     rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
-//     rdo.FixedVariableRDO.CapabilityMismatch           = 1;
-//     rdo.FixedVariableRDO.USBCommunicationsCapable     = snk_fixed_pdo.SNKFixedPDO.USBCommunicationsCapable;
-//     DPM_Ports[PortNum].DPM_RequestedCurrent           = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits;
-//     /* USBPD_DPM_EvaluateCapabilities: Mismatch, could not find desired pdo index */
-//     pdhandle->DPM_RequestDOMsg = rdo.d32;
-//     return;
-//   }
-//   /* Set the Object position */
-//   rdo.GenericRDO.ObjectPosition               = IndexSrcPDO + 1;
-//   rdo.GenericRDO.NoUSBSuspend                 = 0;
-//   /* Extract power information from Power Data Object */
-//   pdo.d32 = pdhandle->DPM_ListOfRcvSRCPDO[IndexSrcPDO];
-//   *PtrPowerObject = pdo.GenericPDO.PowerObject;
-//   /* Retrieve request details from SRC PDO selection */
-//   mv = PtrRequestPowerDetails->RequestedVoltageInmVunits;
-//   ma = PtrRequestPowerDetails->OperatingCurrentInmAunits;
-//   switch(pdo.GenericPDO.PowerObject)
-//   {
-//   case USBPD_CORE_PDO_TYPE_FIXED:
-//   case USBPD_CORE_PDO_TYPE_VARIABLE:
-//     {
-//       /* USBPD_DPM_EvaluateCapabilities: Mismatch, less power offered than the operating power */
-//       ma = USBPD_MIN(ma, puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits);
-//       mw = (ma * mv)/1000; /* mW */
-//       DPM_Ports[PortNum].DPM_RequestedCurrent           = ma;
-//       rdo.FixedVariableRDO.OperatingCurrentIn10mAunits  = ma / 10;
-//       rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = ma / 10;
-//       if(mw < puser->DPM_SNKRequestedPower.OperatingPowerInmWunits)
-//       {
-//         /* USBPD_DPM_EvaluateCapabilities: Mismatch, less power offered than the operating power */
-//         rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits / 10;
-//         rdo.FixedVariableRDO.CapabilityMismatch = 1;
-//       }
-//     }
-//     break;
-//   case USBPD_CORE_PDO_TYPE_BATTERY:
-//     {
-//       /* USBPD_DPM_EvaluateCapabilities: Battery Request Data Object */
-//       mw = USBPD_MIN(PtrRequestPowerDetails->OperatingPowerInmWunits, puser->DPM_SNKRequestedPower.MaxOperatingPowerInmWunits); /* mW */
-//       ma = (1000 * mw) / mv; /* mA */
-//       ma = USBPD_MIN(ma, puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits);
-//       DPM_Ports[PortNum].DPM_RequestedCurrent       = ma;
-//       mw = (ma * mv)/1000; /* mW */
-//       rdo.BatteryRDO.OperatingPowerIn250mWunits     = mw / 250;
-//       rdo.BatteryRDO.MaxOperatingPowerIn250mWunits  = mw / 250;
-//       if(mw < puser->DPM_SNKRequestedPower.OperatingPowerInmWunits)
-//       {
-//         /* Mismatch, less power offered than the operating power */
-//         rdo.BatteryRDO.CapabilityMismatch = 1;
-//       }
-//     }
-//     break;
-//   case USBPD_CORE_PDO_TYPE_APDO:
-//     {
-//       DPM_Ports[PortNum].DPM_RequestedCurrent    = ma;
-//       rdo.ProgRDO.ObjectPosition                 = IndexSrcPDO + 1;
-//       rdo.ProgRDO.OperatingCurrentIn50mAunits    = ma / 50;
-//       rdo.ProgRDO.OutputVoltageIn20mV            = mv / 20;
-//     }
-//     break;
-//   default:
-//     break;
-//   }
-//   pdhandle->DPM_RequestDOMsg = rdo.d32;
-//   pdhandle->DPM_RDOPosition  = rdo.GenericRDO.ObjectPosition;
-//   Rdo->d32 = pdhandle->DPM_RequestDOMsg;
-//   /* Get the requested voltage */
-//   pdhandle->DPM_RequestedVoltage = mv;
+  uint32_t mv = 0, mw = 0, ma = 0, size;
+  USBPD_PDO_TypeDef  pdo;
+  USBPD_SNKRDO_TypeDef rdo;
+  USBPD_HandleTypeDef *pdhandle = &DPM_Ports[PortNum];
+  USBPD_USER_SettingsTypeDef *puser = (USBPD_USER_SettingsTypeDef *)&DPM_USER_Settings[PortNum];
+  uint32_t snkpdolist[USBPD_MAX_NB_PDO];
+  USBPD_PDO_TypeDef snk_fixed_pdo;
+  /* Initialize RDO */
+  rdo.d32 = 0;
+  /* Read SNK PDO list for retrieving useful data to fill in RDO */
+  USBPD_PWR_IF_GetPortPDOs(PortNum, USBPD_CORE_DATATYPE_SNK_PDO, (uint8_t*)&snkpdolist[0], &size);
+  /* Store value of 1st SNK PDO (Fixed) in local variable */
+  snk_fixed_pdo.d32 = snkpdolist[0];
+  /* Set common fields in RDO */
+  pdo.d32 = pdhandle->DPM_ListOfRcvSRCPDO[0];
+  rdo.GenericRDO.USBCommunicationsCapable     = snk_fixed_pdo.SNKFixedPDO.USBCommunicationsCapable;
+  if (USBPD_SPECIFICATION_REV2 < DPM_Params[PortNum].PE_SpecRevision)
+  {
+    rdo.FixedVariableRDO.UnchunkedExtendedMessage = DPM_Settings[PortNum].PE_PD3_Support.d.PE_UnchunkSupport;
+    DPM_Params[PortNum].PE_UnchunkSupport   = USBPD_FALSE;
+    /* Set unchuncked bit if supported by port partner;*/
+    if (USBPD_TRUE == pdo.SRCFixedPDO.UnchunkedExtendedMessage)
+    {
+      DPM_Params[PortNum].PE_UnchunkSupport   = USBPD_TRUE;
+    }
+  }
+  /* If no valid SNK PDO or if no SRC PDO match found (index>=nb of valid received SRC PDOs */
+  if ((size < 1) || (IndexSrcPDO >= pdhandle->DPM_NumberOfRcvSRCPDO))
+  {
+    /* USBPD_DPM_EvaluateCapabilities: Mismatch, could not find desired pdo index */
+#ifdef _TRACE
+    USBPD_TRACE_Add(USBPD_TRACE_DEBUG, PortNum, 0, (uint8_t *)"DPM_SNK_BuildRDOfromSelectedPDO: Pb in SRC PDO selection",
+                    sizeof("DPM_SNK_BuildRDOfromSelectedPDO: Pb in SRC PDO selection"));
+#endif /* _TRACE */
+    rdo.FixedVariableRDO.ObjectPosition = 1;
+    rdo.FixedVariableRDO.OperatingCurrentIn10mAunits  = pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
+    rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
+    rdo.FixedVariableRDO.CapabilityMismatch           = 1;
+    rdo.FixedVariableRDO.USBCommunicationsCapable     = snk_fixed_pdo.SNKFixedPDO.USBCommunicationsCapable;
+    DPM_Ports[PortNum].DPM_RequestedCurrent           = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits;
+    /* USBPD_DPM_EvaluateCapabilities: Mismatch, could not find desired pdo index */
+    pdhandle->DPM_RequestDOMsg = rdo.d32;
+    return;
+  }
+  /* Set the Object position */
+  rdo.GenericRDO.ObjectPosition               = IndexSrcPDO + 1;
+  rdo.GenericRDO.NoUSBSuspend                 = 0;
+  /* Extract power information from Power Data Object */
+  pdo.d32 = pdhandle->DPM_ListOfRcvSRCPDO[IndexSrcPDO];
+  *PtrPowerObject = pdo.GenericPDO.PowerObject;
+  /* Retrieve request details from SRC PDO selection */
+  mv = PtrRequestPowerDetails->RequestedVoltageInmVunits;
+  ma = PtrRequestPowerDetails->OperatingCurrentInmAunits;
+  switch(pdo.GenericPDO.PowerObject)
+  {
+  case USBPD_CORE_PDO_TYPE_FIXED:
+  case USBPD_CORE_PDO_TYPE_VARIABLE:
+    {
+      /* USBPD_DPM_EvaluateCapabilities: Mismatch, less power offered than the operating power */
+      ma = USBPD_MIN(ma, puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits);
+      mw = (ma * mv)/1000; /* mW */
+      DPM_Ports[PortNum].DPM_RequestedCurrent           = ma;
+      rdo.FixedVariableRDO.OperatingCurrentIn10mAunits  = ma / 10;
+      rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = ma / 10;
+      if(mw < puser->DPM_SNKRequestedPower.OperatingPowerInmWunits)
+      {
+        /* USBPD_DPM_EvaluateCapabilities: Mismatch, less power offered than the operating power */
+        rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits / 10;
+        rdo.FixedVariableRDO.CapabilityMismatch = 1;
+      }
+    }
+    break;
+  case USBPD_CORE_PDO_TYPE_BATTERY:
+    {
+      /* USBPD_DPM_EvaluateCapabilities: Battery Request Data Object */
+      mw = USBPD_MIN(PtrRequestPowerDetails->OperatingPowerInmWunits, puser->DPM_SNKRequestedPower.MaxOperatingPowerInmWunits); /* mW */
+      ma = (1000 * mw) / mv; /* mA */
+      ma = USBPD_MIN(ma, puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits);
+      DPM_Ports[PortNum].DPM_RequestedCurrent       = ma;
+      mw = (ma * mv)/1000; /* mW */
+      rdo.BatteryRDO.OperatingPowerIn250mWunits     = mw / 250;
+      rdo.BatteryRDO.MaxOperatingPowerIn250mWunits  = mw / 250;
+      if(mw < puser->DPM_SNKRequestedPower.OperatingPowerInmWunits)
+      {
+        /* Mismatch, less power offered than the operating power */
+        rdo.BatteryRDO.CapabilityMismatch = 1;
+      }
+    }
+    break;
+  case USBPD_CORE_PDO_TYPE_APDO:
+    {
+      DPM_Ports[PortNum].DPM_RequestedCurrent    = ma;
+      rdo.ProgRDO.ObjectPosition                 = IndexSrcPDO + 1;
+      rdo.ProgRDO.OperatingCurrentIn50mAunits    = ma / 50;
+      rdo.ProgRDO.OutputVoltageIn20mV            = mv / 20;
+    }
+    break;
+  default:
+    break;
+  }
+  pdhandle->DPM_RequestDOMsg = rdo.d32;
+  pdhandle->DPM_RDOPosition  = rdo.GenericRDO.ObjectPosition;
+  Rdo->d32 = pdhandle->DPM_RequestDOMsg;
+  /* Get the requested voltage */
+  pdhandle->DPM_RequestedVoltage = mv;
 }
 
 /**
