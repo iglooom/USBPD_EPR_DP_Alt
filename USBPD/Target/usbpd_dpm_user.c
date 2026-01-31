@@ -235,6 +235,7 @@ void USBPD_DPM_UserExecute(void *argument)
   */
 void USBPD_DPM_UserCableDetection(uint8_t PortNum, USBPD_CAD_EVENT State)
 {
+  DPM_USER_DEBUG_TRACE(PortNum, "USBPD_DPM_UserCableDetection");
   switch(State)
   {
   case USBPD_CAD_EVENT_ATTEMC:
@@ -296,7 +297,7 @@ void USBPD_DPM_UserTimerCounter(uint8_t PortNum)
 {
 /* USER CODE BEGIN USBPD_DPM_UserTimerCounter */
 
-/* USER CODE END USBPD_DPM_UserTimerCounter */
+  /* USER CODE END USBPD_DPM_UserTimerCounter */
 }
 
 /**
@@ -412,6 +413,7 @@ USBPD_StatusTypeDef USBPD_DPM_EvaluatePowerRoleSwap(uint8_t PortNum)
 void USBPD_DPM_GetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef DataId, uint8_t *Ptr, uint32_t *Size)
 {
 /* USER CODE BEGIN USBPD_DPM_GetDataInfo */
+  DPM_USER_DEBUG_TRACE(PortNum, "USBPD_DPM_GetDataInfo:%d", DataId);
   /* Check type of information targeted by request */
   switch(DataId)
   {
@@ -427,6 +429,22 @@ void USBPD_DPM_GetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
   case USBPD_CORE_DATATYPE_SRC_PDO_EPR:       /*!< Handling of port EPR Source PDO                     */
       USBPD_PWR_IF_GetPortPDOs(PortNum, DataId, Ptr, Size);
       *Size *= 4;
+    break;
+  case USBPD_CORE_DATATYPE_EPRMODE:           /*!< Retrieve EPR mode info                               */
+      *Size = 4;
+      memcpy((uint8_t *)Ptr, (uint8_t *)&DPM_Ports[PortNum].DPM_EPRMode, *Size);
+    break;
+  case USBPD_CORE_DATATYPE_REQ_COPYPDO:       /*!< Retrieve copy PDO to be sent in EPR_REQUEST         */
+      *Size = 4;
+      memcpy((uint8_t *)Ptr, (uint8_t *)&DPM_Ports[PortNum].DPM_RequestCopyPDO, *Size);
+    break;
+  case USBPD_CORE_DATATYPE_SNK_PDP_EPR:       /*!< Retrieve EPR Sink Operational PDP                    */
+      *Size = 1;
+#if defined(USBPDCORE_SNK_CAPA_EXT)
+      Ptr[0] = DPM_USER_Settings[PortNum].DPM_SNKExtendedCapa.EPRSinkOperationalPDP;
+#else
+      Ptr[0] = 0U;
+#endif /* USBPDCORE_SNK_CAPA_EXT */
     break;
 #endif /* USBPDCORE_EPR */
 //  case USBPD_CORE_PPS_STATUS:                 /*!< PPS Status message content                          */
@@ -472,6 +490,7 @@ void USBPD_DPM_SetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
 {
 /* USER CODE BEGIN USBPD_DPM_SetDataInfo */
   /* Check type of information targeted by request */
+  DPM_USER_DEBUG_TRACE(PortNum, "USBPD_DPM_SetDataInfo:%d", DataId);
   switch(DataId)
   {
   case USBPD_CORE_DATATYPE_RDO_POSITION:      /*!< Reset the PDO position selected by the sink only */
@@ -494,7 +513,31 @@ void USBPD_DPM_SetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
       {
         memcpy((uint8_t *)&DPM_Ports[PortNum].DPM_RcvRequestDOMsg,  Ptr, 4);
       }
-    // break;
+     break;
+#if defined(USBPDCORE_EPR)
+   case USBPD_CORE_DATATYPE_RCV_REQ_COPYPDO : /*!< Storage of copy PDO received in EPR_REQUEST */
+     if (Size == 4)
+     {
+       memcpy((uint8_t *)&DPM_Ports[PortNum].DPM_RcvRequestCopyPDO, Ptr, 4);
+     }
+     break;
+   case USBPD_CORE_DATATYPE_EPRMODE :         /*!< Storage of received EPR mode info */
+     if (Size == 4)
+     {
+       USBPD_EPRMDO_TypeDef eprmdo;
+       memcpy((uint8_t *)&eprmdo, Ptr, 4);
+       DPM_Ports[PortNum].DPM_EPRMode = eprmdo.d32;
+       if (eprmdo.b.Action == USBPD_EPR_MODE_ACTION_ENTER_SUCCEEDED)
+       {
+         DPM_Params[PortNum].PowerRange = USBPD_EPR_MODE;
+       }
+       else if (eprmdo.b.Action == USBPD_EPR_MODE_ACTION_ENTER_EXIT)
+       {
+         DPM_Params[PortNum].PowerRange = USBPD_SPR_MODE;
+       }
+     }
+     break;
+#endif /* USBPDCORE_EPR */
 //  case USBPD_CORE_INFO_STATUS:                /*!< Information status message content           */
     // break;
 //  case USBPD_CORE_ALERT:                      /*!< Storing of received Alert message content    */
@@ -608,6 +651,7 @@ void USBPD_DPM_SetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
   */
 USBPD_StatusTypeDef USBPD_DPM_EvaluateRequest(uint8_t PortNum, USBPD_CORE_PDO_Type_TypeDef *PtrPowerObject)
 {
+  DPM_USER_DEBUG_TRACE(PortNum, "USBPD_DPM_EvaluateRequest");
 /* USER CODE BEGIN USBPD_DPM_EvaluateRequest */
   USBPD_SNKRDO_TypeDef rdo;
   USBPD_PDO_TypeDef pdo;
@@ -912,9 +956,9 @@ USBPD_FunctionalState USBPD_DPM_IsPowerReady(uint8_t PortNum, USBPD_VSAFE_Status
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestHardReset(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_HardReset(PortNum);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "HARD RESET not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_HardReset(PortNum);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "HARD RESET not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -926,9 +970,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestHardReset(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestCableReset(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CableReset(PortNum);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "CABLE RESET not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CableReset(PortNum);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "CABLE RESET not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -938,9 +982,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestCableReset(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGotoMin(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GOTOMIN, USBPD_SOPTYPE_SOP);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "GOTOMIN not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GOTOMIN, USBPD_SOPTYPE_SOP);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "GOTOMIN not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -952,9 +996,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestGotoMin(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestPing(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_PING, USBPD_SOPTYPE_SOP);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "PING not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_PING, USBPD_SOPTYPE_SOP);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "PING not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -970,9 +1014,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestMessageRequest(uint8_t PortNum, uint8_t Ind
 /* USER CODE BEGIN USBPD_DPM_RequestMessageRequest */
   /* To be adapted to call the PE function */
   /*       _status = USBPD_PE_Send_Request(PortNum, rdo.d32, pdo_object);*/
-  DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_DPM_RequestMessageRequest");
-/* USER CODE END USBPD_DPM_RequestMessageRequest */
-  DPM_USER_ERROR_TRACE(PortNum, _status, "REQUEST not accepted by the stack");
+//   DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_DPM_RequestMessageRequest");
+// /* USER CODE END USBPD_DPM_RequestMessageRequest */
+//   DPM_USER_ERROR_TRACE(PortNum, _status, "REQUEST not accepted by the stack");
   return _status;
 }
 
@@ -983,9 +1027,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestMessageRequest(uint8_t PortNum, uint8_t Ind
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGetSourceCapability(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SRC_CAP, USBPD_SOPTYPE_SOP);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SRC_CAPA not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SRC_CAP, USBPD_SOPTYPE_SOP);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SRC_CAPA not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -995,9 +1039,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestGetSourceCapability(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGetSinkCapability(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SNK_CAP, USBPD_SOPTYPE_SOP);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SINK_CAPA not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SNK_CAP, USBPD_SOPTYPE_SOP);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SINK_CAPA not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -1007,9 +1051,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestGetSinkCapability(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestDataRoleSwap(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_DR_SWAP, USBPD_SOPTYPE_SOP);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "DRS not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_DR_SWAP, USBPD_SOPTYPE_SOP);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "DRS not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -1019,9 +1063,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestDataRoleSwap(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestPowerRoleSwap(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_PR_SWAP, USBPD_SOPTYPE_SOP);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "PRS not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_PR_SWAP, USBPD_SOPTYPE_SOP);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "PRS not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -1031,9 +1075,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestPowerRoleSwap(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVconnSwap(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_VCONN_SWAP, USBPD_SOPTYPE_SOP);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "VCS not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_VCONN_SWAP, USBPD_SOPTYPE_SOP);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "VCS not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -1044,9 +1088,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestVconnSwap(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestSoftReset(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_SOFT_RESET, SOPType);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "SOFT_RESET not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_SOFT_RESET, SOPType);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "SOFT_RESET not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -1057,9 +1101,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestSoftReset(uint8_t PortNum, USBPD_SOPType_Ty
 USBPD_StatusTypeDef USBPD_DPM_RequestSourceCapability(uint8_t PortNum)
 {
   /* PE will directly get the PDO saved in structure @ref PWR_Port_PDO_Storage */
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_DataMessage(PortNum, USBPD_DATAMSG_SRC_CAPABILITIES, NULL);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "SRC_CAPA not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_DataMessage(PortNum, USBPD_DATAMSG_SRC_CAPABILITIES, NULL);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "SRC_CAPA not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -1070,15 +1114,15 @@ USBPD_StatusTypeDef USBPD_DPM_RequestSourceCapability(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoveryIdentify(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType)
 {
-  USBPD_StatusTypeDef _status = USBPD_ERROR;
-/* USER CODE BEGIN USBPD_DPM_RequestVDM_DiscoveryIdentify */
-  if (USBPD_SOPTYPE_SOP == SOPType)
-  {
-    _status = USBPD_PE_SVDM_RequestIdentity(PortNum, SOPType);
-  }
-/* USER CODE END USBPD_DPM_RequestVDM_DiscoveryIdentify */
-  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM Discovery Ident not accepted by the stack");
-  return _status;
+//   USBPD_StatusTypeDef _status = USBPD_ERROR;
+// /* USER CODE BEGIN USBPD_DPM_RequestVDM_DiscoveryIdentify */
+//   if (USBPD_SOPTYPE_SOP == SOPType)
+//   {
+//     _status = USBPD_PE_SVDM_RequestIdentity(PortNum, SOPType);
+//   }
+// /* USER CODE END USBPD_DPM_RequestVDM_DiscoveryIdentify */
+//   DPM_USER_ERROR_TRACE(PortNum, _status, "VDM Discovery Ident not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -1089,9 +1133,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoveryIdentify(uint8_t PortNum, USBP
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoverySVID(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestSVID(PortNum, SOPType);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM discovery SVID not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestSVID(PortNum, SOPType);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "VDM discovery SVID not accepted by the stack");
+  return USBPD_NOTSUPPORTED;
 }
 
 /**
@@ -1103,9 +1147,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoverySVID(uint8_t PortNum, USBPD_SO
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoveryMode(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType, uint16_t SVID)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestMode(PortNum, SOPType, SVID);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM Discovery mode not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestMode(PortNum, SOPType, SVID);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "VDM Discovery mode not accepted by the stack");
+  return USBPD_NOTSUPPORTED;
 }
 
 /**
@@ -1118,9 +1162,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoveryMode(uint8_t PortNum, USBPD_SO
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVDM_EnterMode(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType, uint16_t SVID, uint8_t ModeIndex)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestModeEnter(PortNum, SOPType, SVID, ModeIndex);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM mode enter not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestModeEnter(PortNum, SOPType, SVID, ModeIndex);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "VDM mode enter not accepted by the stack");
+  return USBPD_NOTSUPPORTED;
 }
 
 /**
@@ -1133,9 +1177,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestVDM_EnterMode(uint8_t PortNum, USBPD_SOPTyp
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVDM_ExitMode(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType, uint16_t SVID, uint8_t ModeIndex)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestModeExit(PortNum, SOPType, SVID, ModeIndex);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM mode exit not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestModeExit(PortNum, SOPType, SVID, ModeIndex);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "VDM mode exit not accepted by the stack");
+  return USBPD_NOTSUPPORTED;
 }
 
 /**
@@ -1184,9 +1228,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestDisplayPortConfig(uint8_t PortNum, USBPD_SO
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestAttention(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType, uint16_t SVID)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestAttention(PortNum, SOPType, SVID);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM ATTENTION not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestAttention(PortNum, SOPType, SVID);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "VDM ATTENTION not accepted by the stack");
+  return USBPD_NOTSUPPORTED;
 }
 
 /**
@@ -1197,9 +1241,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestAttention(uint8_t PortNum, USBPD_SOPType_Ty
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestAlert(uint8_t PortNum, USBPD_ADO_TypeDef Alert)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_DataMessage(PortNum, USBPD_DATAMSG_ALERT, (uint32_t*)&Alert.d32);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "ALERT not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_DataMessage(PortNum, USBPD_DATAMSG_ALERT, (uint32_t*)&Alert.d32);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "ALERT not accepted by the stack");
+  return USBPD_NOTSUPPORTED;
 }
 
 /**
@@ -1209,9 +1253,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestAlert(uint8_t PortNum, USBPD_ADO_TypeDef Al
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGetSourceCapabilityExt(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SRC_CAPEXT, USBPD_SOPTYPE_SOP);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SRC_CAPA_EXT not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SRC_CAPEXT, USBPD_SOPTYPE_SOP);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SRC_CAPA_EXT not accepted by the stack");
+  return USBPD_NOTSUPPORTED;
 }
 
 /**
@@ -1221,9 +1265,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestGetSourceCapabilityExt(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGetSinkCapabilityExt(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SNK_CAPEXT, USBPD_SOPTYPE_SOP);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SINK_CAPA_EXT not accepted by the stack");
-  return _status;
+  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SNK_CAPEXT, USBPD_SOPTYPE_SOP);
+  // DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SINK_CAPA_EXT not accepted by the stack");
+  return USBPD_NOTSUPPORTED;
 }
 
 /**

@@ -808,6 +808,9 @@ __weak int32_t BSP_USBPD_PWR_VBUSSetVoltage_Fixed(uint32_t Instance,
     case 20000:
       dac_value = 1090;
       break;
+    case 28000:
+      dac_value = 850;
+      break;
   }
 
   HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, dac_value);

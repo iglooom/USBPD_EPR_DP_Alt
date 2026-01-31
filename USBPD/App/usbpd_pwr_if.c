@@ -138,20 +138,22 @@ USBPD_StatusTypeDef USBPD_PWR_IF_Init(void)
 USBPD_StatusTypeDef USBPD_PWR_IF_SetProfile(uint8_t PortNum)
 {
 /* USER CODE BEGIN USBPD_PWR_IF_SetProfile */
+  PWR_IF_DEBUG_TRACE(PortNum, "USBPD_PWR_IF_SetProfile");
   USBPD_PDO_TypeDef        _pdo;
   USBPD_SNKRDO_TypeDef     _rdo;
   uint32_t                 *src_pdo_list = PORT0_PDO_ListSRC;
+  uint32_t                 rdo_position = DPM_Ports[PortNum].DPM_RDOPosition;
 
   _rdo.d32 = DPM_Ports[PortNum].DPM_RcvRequestDOMsg;
-#if defined(USBPDCORE_EPR)
-  if (USBPD_EPR_MODE == DPM_Params[PortNum].PowerRange)
-  {
-    src_pdo_list = PORT0_PDO_ListSRC_EPR;
-  }
-#endif /* USBPDCORE_EPR */
-  _pdo.d32 = src_pdo_list[DPM_Ports[PortNum].DPM_RDOPosition-1];
 
-  return (BSP_ERROR_NONE ==BSP_USBPD_PWR_VBUSSetVoltage_Fixed(PortNum,
+  if (rdo_position >= 8) {
+    src_pdo_list = PORT0_PDO_ListSRC_EPR;
+    rdo_position -= 7;
+  }
+
+  _pdo.d32 = src_pdo_list[rdo_position-1];
+
+  return (BSP_ERROR_NONE == BSP_USBPD_PWR_VBUSSetVoltage_Fixed(PortNum,
                                                     _pdo.SRCFixedPDO.VoltageIn50mVunits * 50,
                                                     (_rdo.FixedVariableRDO.OperatingCurrentIn10mAunits * 10),
                                                     (_rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits * 10)
@@ -170,6 +172,7 @@ USBPD_StatusTypeDef USBPD_PWR_IF_SupplyReady(uint8_t PortNum, USBPD_VSAFE_Status
 /* USER CODE BEGIN USBPD_PWR_IF_SupplyReady */
   USBPD_StatusTypeDef status = USBPD_ERROR;
   uint32_t _voltage;
+  PWR_IF_DEBUG_TRACE(PortNum, "USBPD_PWR_IF_SupplyReady");
 
   /* check for valid port */
   if (!USBPD_PORT_IsValid(PortNum))
@@ -244,6 +247,7 @@ USBPD_StatusTypeDef USBPD_PWR_IF_VBUSDisable(uint8_t PortNum)
 USBPD_FunctionalState USBPD_PWR_IF_VBUSIsEnabled(uint8_t PortNum)
 {
   /* Get the Status of the port */
+  PWR_IF_DEBUG_TRACE(PortNum, "USBPD_PWR_IF_VBUSIsEnabled");
   return USBPD_PORT_IsValid(PortNum) ? (USBPD_FunctionalState)HW_IF_PWR_VBUSIsEnabled(PortNum) : USBPD_DISABLE;
 }
 
@@ -270,6 +274,7 @@ USBPD_StatusTypeDef USBPD_PWR_IF_ReadVA(uint8_t PortNum, uint16_t *pVoltage, uin
 USBPD_StatusTypeDef USBPD_PWR_IF_Enable_VConn(uint8_t PortNum, CCxPin_TypeDef CC)
 {
 /* USER CODE BEGIN USBPD_PWR_IF_Enable_VConn */
+  PWR_IF_DEBUG_TRACE(PortNum, "USBPD_PWR_IF_Enable_VConn");
   return USBPD_ERROR;
 /* USER CODE END USBPD_PWR_IF_Enable_VConn */
 }
@@ -283,6 +288,7 @@ USBPD_StatusTypeDef USBPD_PWR_IF_Enable_VConn(uint8_t PortNum, CCxPin_TypeDef CC
 USBPD_StatusTypeDef USBPD_PWR_IF_Disable_VConn(uint8_t PortNum, CCxPin_TypeDef CC)
 {
 /* USER CODE BEGIN USBPD_PWR_IF_Disable_VConn */
+  PWR_IF_DEBUG_TRACE(PortNum, "USBPD_PWR_IF_Disable_VConn");
   return USBPD_ERROR;
 /* USER CODE END USBPD_PWR_IF_Disable_VConn */
 }
@@ -300,38 +306,7 @@ USBPD_StatusTypeDef USBPD_PWR_IF_Disable_VConn(uint8_t PortNum, CCxPin_TypeDef C
   */
 void USBPD_PWR_IF_GetPortPDOs(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef DataId, uint8_t *Ptr, uint32_t *Size)
 {
-    if (DataId == USBPD_CORE_DATATYPE_SRC_PDO)
-    {
-      *Size = USBPD_NbPDO[1];
-      memcpy(Ptr,PORT0_PDO_ListSRC, sizeof(uint32_t) * USBPD_NbPDO[1]);
-    }
-    else
-    {
-      *Size = USBPD_NbPDO[0];
-      memcpy(Ptr,PORT0_PDO_ListSNK, sizeof(uint32_t) * USBPD_NbPDO[0]);
-    }
 /* USER CODE BEGIN USBPD_PWR_IF_GetPortPDOs */
-//  if (DataId == USBPD_CORE_DATATYPE_SRC_PDO)
-//   {
-// #if defined (_GUI_INTERFACE)
-//     *Size = USBPD_NbPDO[1];
-//     memcpy(Ptr,PORT0_PDO_ListSRC, sizeof(uint32_t) * USBPD_NbPDO[1]);
-// #else
-//     *Size = PORT0_NB_SOURCEPDO;
-//     memcpy(Ptr,PORT0_PDO_ListSRC, sizeof(uint32_t) * PORT0_NB_SOURCEPDO);
-// #endif /* _GUI_INTERFACE */
-//   }
-//   else
-//   {
-// #if defined (_GUI_INTERFACE)
-//     *Size = USBPD_NbPDO[0];
-//     memcpy(Ptr,PORT0_PDO_ListSNK, sizeof(uint32_t) * USBPD_NbPDO[0]);
-// #else
-//     *Size = PORT0_NB_SINKPDO;
-//     memcpy(Ptr,PORT0_PDO_ListSNK, sizeof(uint32_t) * PORT0_NB_SINKPDO);
-// #endif /* _GUI_INTERFACE */
-//   }
-
   uint32_t   nbpdo, index, nb_valid_pdo = 0;
   uint32_t   *ptpdoarray = NULL;
   USBPD_PDO_TypeDef pdo_first;
@@ -410,20 +385,23 @@ USBPD_StatusTypeDef USBPD_PWR_IF_SearchRequestedPDO(uint8_t PortNum, uint32_t Rd
 /* USER CODE BEGIN USBPD_PWR_IF_SearchRequestedPDO */
   USBPD_PortPDO_TypeDef *pdo_list = &PWR_Port_PDO_Storage[PortNum].SourcePDO;
 
-#if defined(USBPDCORE_EPR)
-  if (USBPD_EPR_MODE == DPM_Params[PortNum].PowerRange)
+  if (USBPD_EPR_MODE == DPM_Params[PortNum].PowerRange && RdoPosition >= 8)
   {
     pdo_list = &PWR_Port_PDO_Storage[PortNum].SourcePDO_EPR;
-  }
-#endif /* USBPDCORE_EPR */
 
-  if((RdoPosition == 0) || (RdoPosition > *pdo_list->NumberOfPDO))
-  {
-    /* Invalid PDO index */
-    return USBPD_FAIL;
-  }
+    if ((RdoPosition - 8) > *pdo_list->NumberOfPDO) {
+      return USBPD_FAIL;
+    }
+    *Pdo = pdo_list->ListOfPDO[RdoPosition - 8];
+  }else {
+    if((RdoPosition == 0) || (RdoPosition > *pdo_list->NumberOfPDO))
+    {
+      /* Invalid PDO index */
+      return USBPD_FAIL;
+    }
 
-  *Pdo = pdo_list->ListOfPDO[RdoPosition - 1];
+    *Pdo = pdo_list->ListOfPDO[RdoPosition - 1];
+  }
   return USBPD_OK;
 /* USER CODE END USBPD_PWR_IF_SearchRequestedPDO */
 }

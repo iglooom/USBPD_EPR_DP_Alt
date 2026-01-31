@@ -75,12 +75,19 @@ typedef struct
   uint32_t                      DPM_NumberOfRcvSRCPDO_EPR;                   /*!< The number of received EPR Source Power Data Objects from port partner. */
 #endif /* USBPDCORE_EPR */
   uint32_t                      DPM_RcvRequestDOMsg;                     /*!< Received request Power Data Object message from the port Partner     */
+#if defined(USBPDCORE_EPR)
+  uint32_t                      DPM_RcvRequestCopyPDO;                   /*!< Copy of PDO received in EPR_REQUEST message                          */
+  uint32_t                      DPM_EPRMode;                             /*!< Last received or sent EPRMDO                                         */
+#endif /* USBPDCORE_EPR */
   uint32_t                      DPM_RequestDOMsgPrevious;                /*!< Previous Request Power Data Object message to be sent                */
 
   USBPD_PPSSDB_TypeDef          DPM_RcvPPSStatus;                        /*!< PPS Status received by port partner                                  */
   USBPD_SKEDB_TypeDef           DPM_RcvSNKExtendedCapa;                  /*!< SNK Extended Capability received by port partner                     */
 
   uint32_t                      DPM_RequestDOMsg;                        /*!< Request Power Data Object message to be sent                         */
+#if defined(USBPDCORE_EPR)
+  uint32_t                      DPM_RequestCopyPDO;                      /*!< Copy of PDO to be sent in EPR_REQUEST message                         */
+#endif /* USBPDCORE_EPR */
   uint32_t                      DPM_RDOPosition;                         /*!< RDO Position of requested DO in Source list of capabilities          */
   uint32_t                      DPM_RDOPositionPrevious;                 /*!< RDO Position of previous requested DO in Source list of capabilities */
   uint32_t                      DPM_RequestedVoltage;                    /*!< Value of requested voltage                                           */
