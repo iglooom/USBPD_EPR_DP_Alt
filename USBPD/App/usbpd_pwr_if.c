@@ -123,7 +123,7 @@ USBPD_StatusTypeDef USBPD_PWR_IF_Init(void)
   PWR_Port_PDO_Storage[USBPD_PORT_0].SourcePDO.NumberOfPDO = &USBPD_NbPDO[1];
 #if defined(USBPDCORE_EPR)
   PWR_Port_PDO_Storage[USBPD_PORT_0].SourcePDO_EPR.ListOfPDO = (uint32_t *) PORT0_PDO_ListSRC_EPR;
-  PWR_Port_PDO_Storage[USBPD_PORT_0].SourcePDO_EPR.NumberOfPDO = &USBPD_NbEPRPDO[USBPD_PORT_0];
+  PWR_Port_PDO_Storage[USBPD_PORT_0].SourcePDO_EPR.NumberOfPDO = &USBPD_NbEPRPDO[1];
 #endif /* USBPDCORE_EPR */
 
   return _status;

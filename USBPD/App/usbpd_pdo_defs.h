@@ -38,6 +38,7 @@
 #define PORT0_NB_SINKPDO           1U   /* Number of Sink PDOs (applicable for port 0)     */
 /* USER CODE BEGIN Define */
 #define PORT0_NB_SOURCEPDO_EPR     1U   /* Number of EPR Source PDOs (applicable for port 0) */
+#define PORT0_NB_SINKPDO_EPR     0U   /* Number of EPR Source PDOs (applicable for port 0) */
 /* USER CODE END Define */
 
 /* Exported typedef ----------------------------------------------------------*/
@@ -180,7 +181,7 @@ uint32_t PORT0_PDO_ListSNK[USBPD_MAX_NB_PDO] =
 /* Exported functions --------------------------------------------------------*/
 #ifdef __USBPD_PWR_IF_C
 /* USER CODE BEGIN functions */
-   uint8_t USBPD_NbEPRPDO[USBPD_PORT_COUNT] = {PORT0_NB_SOURCEPDO_EPR};
+   uint8_t USBPD_NbEPRPDO[4] = { (PORT0_NB_SINKPDO_EPR), (PORT0_NB_SOURCEPDO_EPR) };
    /* Definition of EPR Source PDO for Port 0 */
    uint32_t PORT0_PDO_ListSRC_EPR[USBPD_MAX_NB_EPRPDO] =
    {
