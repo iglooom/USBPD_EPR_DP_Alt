@@ -210,7 +210,7 @@ USBPD_StatusTypeDef USBPD_PWR_IF_VBUSEnable(uint8_t PortNum)
   if (USBPD_PORT_IsValid(PortNum))
   {
     PWR_IF_DEBUG_TRACE(PortNum, "EN_VBUS");
-
+    DPM_Params[PortNum].VconnStatus = USBPD_TRUE;
     _status = (USBPD_StatusTypeDef)HW_IF_PWR_Enable(PortNum, USBPD_ENABLE, DPM_Params[PortNum].VconnCCIs, DPM_Params[PortNum].VconnStatus, USBPD_PORTPOWERROLE_SRC);
   }
   return _status;

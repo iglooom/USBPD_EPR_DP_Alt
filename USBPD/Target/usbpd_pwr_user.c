@@ -1076,11 +1076,21 @@ __weak int32_t BSP_USBPD_PWR_VCONNOn(uint32_t Instance,
   if (Instance >= USBPD_PWR_INSTANCES_NBR)
   {
     ret = BSP_ERROR_WRONG_PARAM;
+  }else {
+    if (CCPinId == USBPD_PWR_TYPE_C_CC1) {
+      LL_UCPD_SetccEnable(USBPD_PORT_0,LL_UCPD_CCENABLE_CC2);
+      LL_GPIO_SetPinMode(UCPD1_CC1_GPIO_Port, UCPD1_CC1_Pin, LL_GPIO_MODE_OUTPUT);
+      LL_GPIO_SetPinOutputType (UCPD1_CC1_GPIO_Port, UCPD1_CC1_Pin, LL_GPIO_OUTPUT_PUSHPULL);
+      LL_GPIO_SetOutputPin(UCPD1_CC1_GPIO_Port, UCPD1_CC1_Pin);
+
+    } else if (CCPinId == USBPD_PWR_TYPE_C_CC2) {
+      LL_UCPD_SetccEnable(USBPD_PORT_0,LL_UCPD_CCENABLE_CC1);
+      LL_GPIO_SetPinMode(UCPD1_CC2_GPIO_Port, UCPD1_CC2_Pin, LL_GPIO_MODE_OUTPUT);
+      LL_GPIO_SetPinOutputType (UCPD1_CC2_GPIO_Port, UCPD1_CC2_Pin, LL_GPIO_OUTPUT_PUSHPULL);
+      LL_GPIO_SetOutputPin(UCPD1_CC2_GPIO_Port, UCPD1_CC2_Pin);
+    }
   }
-  /* !!!
-      BSP_PWR_VCONNOn is obsolete. You may need to move your user code
-      inside this function
-   !!! */
+
   PWR_DEBUG_TRACE(Instance, "ADVICE: Update BSP_USBPD_PWR_VCONNOn");
   return ret;
   /* USER CODE END BSP_USBPD_PWR_VCONNOn */
@@ -1113,7 +1123,11 @@ __weak int32_t BSP_USBPD_PWR_VCONNOff(uint32_t Instance,
       BSP_PWR_VCONNOff is obsolete. You may need to move your user code
       inside this function
    !!! */
-  PWR_DEBUG_TRACE(Instance, "ADVICE: Update BSP_USBPD_PWR_VCONNOff");
+  LL_GPIO_SetPinMode(UCPD1_CC1_GPIO_Port, UCPD1_CC1_Pin, LL_GPIO_MODE_ANALOG);
+  LL_GPIO_SetPinMode(UCPD1_CC2_GPIO_Port, UCPD1_CC2_Pin, LL_GPIO_MODE_ANALOG);
+
+  LL_UCPD_SetccEnable(USBPD_PORT_0,LL_UCPD_CCENABLE_CC1|LL_UCPD_CCENABLE_CC2);
+  PWR_DEBUG_TRACE(Instance, "BSP_USBPD_PWR_VCONNOff");
   return ret;
   /* USER CODE END BSP_USBPD_PWR_VCONNOff */
 }

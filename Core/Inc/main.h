@@ -81,7 +81,10 @@ void Error_Handler(void);
 #define VREG_EN_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
-
+#define UCPD1_CC1_Pin LL_GPIO_PIN_8
+#define UCPD1_CC1_GPIO_Port GPIOA
+#define UCPD1_CC2_Pin LL_GPIO_PIN_15
+#define UCPD1_CC2_GPIO_Port GPIOB
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus
