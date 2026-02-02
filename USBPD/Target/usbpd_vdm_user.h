@@ -35,8 +35,6 @@
   */
 
 /* Exported typedef ----------------------------------------------------------*/
-/* USER CODE BEGIN typedef */
-   #if !defined(_GUI_INTERFACE)
 typedef struct
 {
   uint32_t VDM_XID_SOP                      :32; /*!< A decimal number assigned by USB-IF before certification */
@@ -50,7 +48,7 @@ typedef struct
   USBPD_ProductType_TypeDef VDM_ProductTypeDFP : 3; /*!< Product type DFP of the UUT based on @ref USBPD_ProductType_TypeDef */
   uint32_t Reserved3                        : 7; /*!< Reserved bits */
 } USBPD_VDM_SettingsTypeDef;
-#endif /* !_GUI_INTERFACE */
+/* USER CODE BEGIN typedef */
 
 /*
  * DisplayPort Status VDO

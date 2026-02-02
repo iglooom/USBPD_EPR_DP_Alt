@@ -70,9 +70,11 @@ USBPD_StatusTypeDef HW_IF_PWR_Enable(uint8_t PortNum, USBPD_FunctionalState stat
 #if defined(_VCONN_SUPPORT)
     if (USBPD_TRUE == VconnState)
     {
+      POWER_DEBUG((uint8_t *)"VCONN ON", 8);
       (void)BSP_USBPD_PWR_VCONNOn(PortNum, Cc);
     }
 #endif /* _VCONN_SUPPORT */
+    POWER_DEBUG((uint8_t *)"VBUS ON", 7);
     status = BSP_USBPD_PWR_VBUSOn(PortNum);
   }
   else
@@ -80,9 +82,11 @@ USBPD_StatusTypeDef HW_IF_PWR_Enable(uint8_t PortNum, USBPD_FunctionalState stat
 #if defined(_VCONN_SUPPORT)
     if (VconnState == USBPD_TRUE)
     {
+      POWER_DEBUG((uint8_t *)"VCONN OFF", 9);
       (void)BSP_USBPD_PWR_VCONNOff(PortNum, Cc);
     }
 #endif /* _VCONN_SUPPORT */
+    POWER_DEBUG((uint8_t *)"VBUS OFF", 8);
     status = BSP_USBPD_PWR_VBUSOff(PortNum);
   }
   return (status == BSP_ERROR_NONE) ? USBPD_OK : USBPD_FAIL;

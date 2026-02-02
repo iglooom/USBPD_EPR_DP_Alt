@@ -6,9 +6,8 @@ set(MX_Defines_Syms
 	USE_FULL_LL_DRIVER 
 	USBPD_PORT_COUNT=1 
 	_RTOS 
-	_DRP 
+	_SRC 
 	_TRACE 
-	_GUI_INTERFACE 
 	USBPDCORE_LIB_PD3_FULL 
 	USE_HAL_DRIVER 
 	STM32G071xx
@@ -22,7 +21,6 @@ set(MX_Include_Dirs
     ${CMAKE_CURRENT_SOURCE_DIR}/../../USBPD/Target
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Inc
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Inc/Legacy
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Utilities/GUI_INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Utilities/TRACER_EMB
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/FreeRTOS/Source/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS
@@ -87,9 +85,6 @@ set(STM32_Drivers_Src
 
 
 set(Utilities_Src
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Utilities/GUI_INTERFACE/data_struct_tlv.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Utilities/GUI_INTERFACE/bsp_gui.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Utilities/GUI_INTERFACE/gui_api.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Utilities/TRACER_EMB/tracer_emb.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Utilities/TRACER_EMB/tracer_emb_hw.c
 )

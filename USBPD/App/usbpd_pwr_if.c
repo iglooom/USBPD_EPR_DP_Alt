@@ -31,7 +31,6 @@
 #include "usbpd_trace.h"
 #endif /* _TRACE */
 #include "string.h"
-#include "gui_api.h"
 /* USER CODE BEGIN Include */
 
 /* USER CODE END Include */
@@ -120,10 +119,10 @@ USBPD_StatusTypeDef USBPD_PWR_IF_Init(void)
 
   /* Set links to PDO values and number for Port 0 (defined in PDO arrays in H file). */
   PWR_Port_PDO_Storage[USBPD_PORT_0].SourcePDO.ListOfPDO = (uint32_t *) PORT0_PDO_ListSRC;
-  PWR_Port_PDO_Storage[USBPD_PORT_0].SourcePDO.NumberOfPDO = &USBPD_NbPDO[1];
+  PWR_Port_PDO_Storage[USBPD_PORT_0].SourcePDO.NumberOfPDO = &USBPD_NbSRC_PDO;
 #if defined(USBPDCORE_EPR)
   PWR_Port_PDO_Storage[USBPD_PORT_0].SourcePDO_EPR.ListOfPDO = (uint32_t *) PORT0_PDO_ListSRC_EPR;
-  PWR_Port_PDO_Storage[USBPD_PORT_0].SourcePDO_EPR.NumberOfPDO = &USBPD_NbEPRPDO[1];
+  PWR_Port_PDO_Storage[USBPD_PORT_0].SourcePDO_EPR.NumberOfPDO = &USBPD_NbEPR_SRC_PDO;
 #endif /* USBPDCORE_EPR */
 
   return _status;
@@ -247,7 +246,6 @@ USBPD_StatusTypeDef USBPD_PWR_IF_VBUSDisable(uint8_t PortNum)
 USBPD_FunctionalState USBPD_PWR_IF_VBUSIsEnabled(uint8_t PortNum)
 {
   /* Get the Status of the port */
-  PWR_IF_DEBUG_TRACE(PortNum, "USBPD_PWR_IF_VBUSIsEnabled");
   return USBPD_PORT_IsValid(PortNum) ? (USBPD_FunctionalState)HW_IF_PWR_VBUSIsEnabled(PortNum) : USBPD_DISABLE;
 }
 
@@ -306,6 +304,11 @@ USBPD_StatusTypeDef USBPD_PWR_IF_Disable_VConn(uint8_t PortNum, CCxPin_TypeDef C
   */
 void USBPD_PWR_IF_GetPortPDOs(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef DataId, uint8_t *Ptr, uint32_t *Size)
 {
+    if (DataId == USBPD_CORE_DATATYPE_SRC_PDO)
+    {
+      *Size = PORT0_NB_SOURCEPDO;
+      memcpy(Ptr,PORT0_PDO_ListSRC, sizeof(uint32_t) * PORT0_NB_SOURCEPDO);
+    }
 /* USER CODE BEGIN USBPD_PWR_IF_GetPortPDOs */
   uint32_t   nbpdo, index, nb_valid_pdo = 0;
   uint32_t   *ptpdoarray = NULL;

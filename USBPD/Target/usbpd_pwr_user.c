@@ -41,7 +41,7 @@
   * @{
   */
 /* USER CODE BEGIN POWER_Private_Typedef */
-
+extern uint32_t set_voltage;
 /* USER CODE END POWER_Private_Typedef */
 /**
   * @}
@@ -730,6 +730,7 @@ __weak int32_t BSP_USBPD_PWR_VBUSOn(uint32_t Instance)
   }
   else
   {
+    set_voltage = 5000;
     HAL_GPIO_WritePin(VREG_EN_GPIO_Port, VREG_EN_Pin, GPIO_PIN_SET);
     HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, 1513); //1513 - 5V, 1400 - 9v
     //HAL_DAC_Start(&hdac1, DAC_CHANNEL_1);
@@ -759,6 +760,7 @@ __weak int32_t BSP_USBPD_PWR_VBUSOff(uint32_t Instance)
   }
   else
   {
+    set_voltage = 0;
     HAL_GPIO_WritePin(VREG_EN_GPIO_Port, VREG_EN_Pin, GPIO_PIN_RESET);
     ret = BSP_ERROR_NONE;
   }
@@ -777,6 +779,7 @@ __weak int32_t BSP_USBPD_PWR_VBUSOff(uint32_t Instance)
   * @param  MaxOperatingCurrent the Max Operating Current (in mA)
   * @retval BSP status
   */
+
 __weak int32_t BSP_USBPD_PWR_VBUSSetVoltage_Fixed(uint32_t Instance,
                                            uint32_t VbusTargetInmv,
                                            uint32_t OperatingCurrent,
@@ -794,27 +797,9 @@ __weak int32_t BSP_USBPD_PWR_VBUSSetVoltage_Fixed(uint32_t Instance,
       BSP_PWR_VBUSSetVoltage_Fixed is obsolete. You may need to move your user code
       inside this function
    !!! */
-  uint32_t dac_value = 1513;
-  switch (VbusTargetInmv) {
-    case 5000:
-      dac_value = 1513;
-      break;
-    case 9000:
-      dac_value = 1403;
-      break;
-    case 15000:
-      dac_value = 1233;
-      break;
-    case 20000:
-      dac_value = 1090;
-      break;
-    case 28000:
-      dac_value = 850;
-      break;
-  }
 
-  HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, dac_value);
-  HAL_DAC_Start(&hdac1, DAC_CHANNEL_1);
+  set_voltage = VbusTargetInmv;
+
   PWR_DEBUG_TRACE(Instance, "ADVICE: Update BSP_USBPD_PWR_VBUSSetVoltage_Fixed");
   return ret;
   /* USER CODE END BSP_USBPD_PWR_VBUSSetVoltage_Fixed */
@@ -941,16 +926,9 @@ __weak int32_t BSP_USBPD_PWR_VBUSGetVoltage(uint32_t Instance, uint32_t *pVoltag
   if ((Instance >= USBPD_PWR_INSTANCES_NBR) || (NULL == pVoltage))
   {
     ret = BSP_ERROR_WRONG_PARAM;
+  }else {
+    *pVoltage = getVbusVoltage();
   }
-
-  uint32_t val;
-  val = __LL_ADC_CALC_DATA_TO_VOLTAGE(3300, LL_ADC_REG_ReadConversionData12(ADC1), LL_ADC_RESOLUTION_12B); /* mV */
-
-  /* Value is multiplied by 9.33 (Divider R6/R7 (24K/200K) for VSENSE) */
-  val *= 933;
-  val /= 100;
-  *pVoltage = val;
-
   //PWR_DEBUG_TRACE(Instance, "ADVICE: Update BSP_USBPD_PWR_VBUSGetVoltage");
   return ret;
   /* USER CODE END BSP_USBPD_PWR_VBUSGetVoltage */
@@ -1318,7 +1296,16 @@ __weak void BSP_USBPD_PWR_EventCallback(uint32_t Instance)
   */
 
 /* USER CODE BEGIN POWER_Private_Functions */
+uint32_t getVbusVoltage() {
 
+  uint32_t val;
+  val = __LL_ADC_CALC_DATA_TO_VOLTAGE(3300, LL_ADC_REG_ReadConversionData12(ADC1), LL_ADC_RESOLUTION_12B); /* mV */
+
+  /* Value is multiplied by 9.33 (Divider R6/R7 (24K/200K) for VSENSE) */
+  val *= 933;
+  val /= 100;
+  return val;
+}
 /* USER CODE END POWER_Private_Functions */
 
 /**

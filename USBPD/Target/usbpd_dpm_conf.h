@@ -30,9 +30,6 @@
 #include "usbpd_dpm_user.h"
 #include "usbpd_vdm_user.h"
 
-#include "gui_api.h"
-#include "usbpd_gui_memmap.h"
-
 /* USER CODE BEGIN Includes */
 /* Section where include file can be added */
 
@@ -68,16 +65,16 @@ USBPD_SettingsTypeDef       DPM_Settings[USBPD_PORT_COUNT] =
     .PE_SupportedSOP = USBPD_SUPPORTED_SOP_SOP | USBPD_SUPPORTED_SOP_SOP1    , /* Supported SOP : SOP, SOP' SOP" SOP'Debug SOP"Debug */
     .PE_SpecRevision = USBPD_SPECIFICATION_REV3,/* spec revision value                                     */
     .PE_DefaultRole = USBPD_PORTPOWERROLE_SRC,  /* Default port role                                       */
-    .PE_RoleSwap = USBPD_TRUE,                  /* support port role swap                                  */
-    .PE_VDMSupport = USBPD_TRUE,
-    .PE_RespondsToDiscovSOP = USBPD_TRUE,      /*!< Can respond successfully to a Discover Identity */
+    .PE_RoleSwap = USBPD_FALSE,                  /* support port role swap                                  */
+    .PE_VDMSupport = USBPD_FALSE,
+    .PE_RespondsToDiscovSOP = USBPD_FALSE,      /*!< Can respond successfully to a Discover Identity */
     .PE_AttemptsDiscovSOP = USBPD_FALSE,        /*!< Can send a Discover Identity */
     .PE_PingSupport = USBPD_FALSE,              /* support Ping (only for PD3.0)                                            */
     .PE_CapscounterSupport = USBPD_FALSE,       /* support caps counter                                    */
-    .CAD_RoleToggle = USBPD_TRUE,               /* CAD role toggle                                         */
-    .CAD_DefaultResistor = 0x02u,
-    .CAD_TryFeature = 1,              /* CAD try feature                                         */
-    .CAD_AccesorySupport = USBPD_TRUE,         /* CAD accessory support                                   */
+    .CAD_RoleToggle = USBPD_FALSE,               /* CAD role toggle                                         */
+    .CAD_DefaultResistor = 0x01u,
+    .CAD_TryFeature = 2,              /* CAD try feature                                         */
+    .CAD_AccesorySupport = USBPD_FALSE,         /* CAD accessory support                                   */
     .PE_PD3_Support.d =                           /*!< PD3 SUPPORT FEATURE                                              */
     {
       .PE_UnchunkSupport                = USBPD_TRUE,  /* support Unchunked mode (valid only spec revision 3.0)   */
@@ -85,7 +82,7 @@ USBPD_SettingsTypeDef       DPM_Settings[USBPD_PORT_COUNT] =
       .Is_GetPPSStatus_Supported        = USBPD_FALSE,  /*!< PPS message NOT supported by PE stack */
       .Is_SrcCapaExt_Supported          = USBPD_TRUE,  /*!< Source_Capabilities_Extended message supported or not by DPM */
       .Is_Alert_Supported               = USBPD_TRUE,   /*!< Alert message supported or not by DPM */
-      .Is_GetStatus_Supported           = USBPD_TRUE,   /*!< Status message supported or not by DPM (Is_Alert_Supported should be enabled) */
+      .Is_GetStatus_Supported           = USBPD_FALSE,   /*!< Status message supported or not by DPM (Is_Alert_Supported should be enabled) */
       .Is_GetManufacturerInfo_Supported = USBPD_TRUE,  /*!< Manufacturer_Info message supported or not by DPM */
       .Is_GetCountryCodes_Supported     = USBPD_FALSE,  /*!< Country_Codes message supported or not by DPM */
       .Is_GetCountryInfo_Supported      = USBPD_FALSE,  /*!< Country_Info message supported or not by DPM */
@@ -96,8 +93,8 @@ USBPD_SettingsTypeDef       DPM_Settings[USBPD_PORT_COUNT] =
       .Is_GetBattery_Supported          = USBPD_FALSE,  /*!< Get Battery Capabitity and Status messages supported by PE */
     },
 
-    .CAD_SRCToggleTime = 40,                    /* uint8_t CAD_SRCToggleTime; */
-    .CAD_SNKToggleTime = 40,                    /* uint8_t CAD_SNKToggleTime; */
+    .CAD_SRCToggleTime = 0,                    /* uint8_t CAD_SRCToggleTime; */
+    .CAD_SNKToggleTime = 0,                    /* uint8_t CAD_SNKToggleTime; */
   }
 };
 
@@ -117,36 +114,6 @@ USBPD_USER_SettingsTypeDef       DPM_USER_Settings[USBPD_PORT_COUNT] =
     .PE_VconnSwap = USBPD_TRUE,                 /* support VCONN swap                                  */
     .PE_DR_Swap_To_DFP = USBPD_FALSE,                  /*  Support of DR Swap to DFP                                  */
     .PE_DR_Swap_To_UFP = USBPD_TRUE,                  /*  Support of DR Swap to UFP                                  */
-     .DPM_SNKExtendedCapa =                        /*!< SNK Extended Capability        */
-	 {
-	   .VID                    = USBPD_VID,  /*!< Vendor ID (assigned by the USB-IF)                      */
-	   .PID                    = USBPD_PID,  /*!< Product ID (assigned by the manufacturer)               */
-	   .XID                    = USBPD_XID,  /*!< Value provided by the USB-IF assigned to the product    */
-	   .FW_revision            = 1,          /*!< Firmware version number                                 */
-	   .HW_revision            = 2,          /*!< Hardware version number                                 */
-       .SKEDB_Version          = USBPD_SKEDB_VERSION_1P0,  /*!<SKEDV Version (not the specification Version)
-                                                               based on @ref USBPD_SKEDB_VERSION          */
-       .LoadStep               = USBPD_SKEDB_LOADSTEP_150MA,/*!< Load Step based on @ref USBPD_SKEDB_LOADSTEP */
-       .SinkLoadCharac.b       =             /*!< Sink Load Characteristics                               */
-        {
-           .PercentOverload    = 0,          /*!< Percent overload in 10% increments Values higher than 25
-                                                  (11001b) are clipped to 250%. 00000b is the default.    */
-           .OverloadPeriod     = 0,          /*!< Overload period in 20ms when bits 0-4 non-zero          */
-           .DutyCycle          = 0,          /*!< Duty Cycle in 5% increments when bits 0-4 are non-zero  */
-           .VBusVoltageDrop    = 0,          /*!< Can tolerate VBUS Voltage drop                          */
-        },
-       .Compliance             = 0,          /*!< Compliance based on combination of @ref USBPD_SKEDB_COMPLIANCE */
-       .Touchtemp              = USBPD_SKEDB_TOUCHTEMP_NA,  /*< Touch Temp based on @ref USBPD_SKEDB_TOUCHTEMP   */
-       .BatteryInfo            = 0,          /*!< Battery info                                                   */
-       .SinkModes              = 0,          /*!< Sink Modes based on combination of @ref USBPD_SKEDB_SINKMODES  */
-       .SinkMinimumPDP        = 0,          /*!< The Minimum PDP required by the Sink to operate without
-                                                  consuming any power from its Battery(s) should it have one     */
-       .SinkOperationalPDP     = 0,          /*!< The PDP the Sink requires to operate normally. For Sinks with
-                                                  a Battery, it is the PDP rating of the charger supplied with
-                                                  it or recommended for it.                                      */
-       .SinkMaximumPDP         = 0,          /*!< The Maximum PDP the Sink can consume to operate and
-                                                  charge its Battery(s) should it have one                       */
-      },
 #if defined(USBPD_REV30_SUPPORT)
 #if _MANU_INFO
     .DPM_ManuInfoPort =                      /*!< Manufacturer information used for the port            */

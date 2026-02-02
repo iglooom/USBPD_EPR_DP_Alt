@@ -167,8 +167,6 @@ static USBPD_StatusTypeDef USBPD_VDM_ReceiveUVDM(uint8_t PortNum, USBPD_UVDMHead
 /* USER CODE END Private_prototypes */
 
 /* Private variables ---------------------------------------------------------*/
-
-/* USER CODE BEGIN Private_variables */
 USBPD_VDM_SettingsTypeDef DPM_VDM_Settings[USBPD_PORT_COUNT] =
 {
   {
@@ -176,26 +174,14 @@ USBPD_VDM_SettingsTypeDef DPM_VDM_Settings[USBPD_PORT_COUNT] =
     .VDM_USB_VID_SOP            = USBPD_VID,    /*!< A decimal number assigned by USB-IF before certification */
     .VDM_PID_SOP                = USBPD_PID,    /*!< A unique number assigned by the Vendor ID holder identifying the product. */
     .VDM_ModalOperation         = MODAL_OPERATION_SUPPORTED, /*!< Product support Modes based on @ref USBPD_ModalOp_TypeDef */
-    .VDM_bcdDevice_SOP          = 0xAAAAu,        /*!< A unique number assigned by the Vendor ID holder containing identity information relevant to the release version of the product. */
+    .VDM_bcdDevice_SOP          = 0xAAAA,        /*!< A unique number assigned by the Vendor ID holder containing identity information relevant to the release version of the product. */
     .VDM_USBHostSupport         = USB_NOTCAPABLE, /*!< Indicates whether the UUT is capable of enumerating USB Host */
     .VDM_USBDeviceSupport       = USB_NOTCAPABLE, /*!< Indicates whether the UUT is capable of enumerating USB Devices */
-    .VDM_ProductTypeUFPorCP     = PRODUCT_TYPE_AMA, /*!< Product type UFP or CablePlug of the UUT based on @ref USBPD_ProductType_TypeDef */
-    .VDM_ProductTypeDFP         = PRODUCT_TYPE_AMC, /*!< Product type DFP of the UUT based on @ref USBPD_ProductType_TypeDef */
-#if USBPD_PORT_COUNT >= 2
-  },
-  {
-    .VDM_XID_SOP                = USBPD_XID,    /* A decimal number assigned by USB-IF before certification */
-    .VDM_USB_VID_SOP            = USBPD_VID,        /* A decimal number assigned by USB-IF before certification */
-    .VDM_PID_SOP                = USBPD_PID,    /*!< A unique number assigned by the Vendor ID holder identifying the product. */
-    .VDM_ModalOperation         = MODAL_OPERATION_SUPPORTED, /*!< Product support Modes based on @ref USBPD_ModalOp_TypeDef */
-    .VDM_bcdDevice_SOP          = 0xAAAAu,        /*!< A unique number assigned by the Vendor ID holder containing identity information relevant to the release version of the product. */
-    .VDM_USBHostSupport         = USB_NOTCAPABLE, /*!< Indicates whether the UUT is capable of enumerating USB Host */
-    .VDM_USBDeviceSupport       = USB_NOTCAPABLE, /*!< Indicates whether the UUT is capable of enumerating USB Devices */
-    .VDM_ProductTypeUFPorCP     = PRODUCT_TYPE_AMA, /*!< Product type UFP or CablePlug of the UUT based on @ref USBPD_ProductType_TypeDef */
-    .VDM_ProductTypeDFP         = PRODUCT_TYPE_AMC, /*!< Product type DFP of the UUT based on @ref USBPD_ProductType_TypeDef */
-#endif /* USBPD_PORT_COUNT >= 2 */
+    .VDM_ProductTypeUFPorCP     = PRODUCT_TYPE_UNDEFINED, /*!< Product type UFP or CablePlug of the UUT based on @ref USBPD_ProductType_TypeDef */
   }
 };
+
+/* USER CODE BEGIN Private_variables */
 
 const USBPD_VDM_Callbacks vdmCallbacks =
 {
@@ -326,8 +312,9 @@ USBPD_DPConfig_TypeDef sDP_Config[USBPD_PORT_COUNT] =
   },
 #endif /*USBPD_PORT_COUNT == 2*/
 };
-#endif /* _GUI_INTERFACE */
 extern GUI_SAVE_INFO                 DPM_GUI_SaveInfo;
+#endif /* _GUI_INTERFACE */
+
 /* USER CODE END Private_variables */
 
 /* Private functions ---------------------------------------------------------*/
@@ -755,10 +742,6 @@ static void USBPD_VDM_InformIdentity(uint8_t PortNum, USBPD_SOPType_TypeDef SOPT
         disco_ident = (uint8_t*)&DPM_Ports[PortNum].VDM_DiscoCableIdentify;
         memcpy(disco_ident, (uint8_t*)pIdentity, sizeof(USBPD_DiscoveryIdentity_TypeDef));
         // DEMO_SetCableInfo(PortNum, pIdentity);
-        if (NULL != DPM_GUI_SaveInfo)
-        {
-          DPM_GUI_SaveInfo(PortNum, VDM_CABLE_INFO, (uint8_t*)pIdentity, sizeof(USBPD_DiscoveryIdentity_TypeDef));
-        }
       }
       else
       {

@@ -23,7 +23,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+uint32_t set_voltage = 0;
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -52,7 +52,7 @@ DMA_HandleTypeDef hdma_usart2_rx;
 
 osThreadId defaultTaskHandle;
 /* USER CODE BEGIN PV */
-
+osThreadId vbusTaskHandle;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -64,6 +64,7 @@ static void MX_ADC1_Init(void);
 static void MX_USART2_UART_Init(void);
 static void MX_DAC1_Init(void);
 void StartDefaultTask(void const * argument);
+void StartVbusTask(void const * argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -138,6 +139,8 @@ int main(void)
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
+  osThreadDef(vbusTask, StartVbusTask, osPriorityNormal, 0, 128);
+  vbusTaskHandle = osThreadCreate(osThread(vbusTask), NULL);
   /* USER CODE END RTOS_THREADS */
 
   /* Start scheduler */
@@ -505,7 +508,54 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+void StartVbusTask(void const * argument)
+{
+  /* USER CODE BEGIN 5 */
+  uint32_t curr_voltage, prev_voltage;
+  uint32_t dac_value = 1513;
+  for(;;)
+  {
+    if (set_voltage == 0) {
+      prev_voltage = 0;
+      dac_value = 1513;
+      HAL_DAC_Stop(&hdac1, DAC_CHANNEL_1);
+    }else if (prev_voltage != set_voltage) {
+      switch (set_voltage) {
+        case 5000:
+          dac_value = 1513;
+          break;
+        case 9000:
+          dac_value = 1403;
+          break;
+        case 15000:
+          dac_value = 1233;
+          break;
+        case 20000:
+          dac_value = 1090;
+          break;
+        case 28000:
+          dac_value = 850;
+          break;
+      }
 
+      HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, dac_value);
+      HAL_DAC_Start(&hdac1, DAC_CHANNEL_1);
+      prev_voltage = set_voltage;
+    }else {
+      // curr_voltage = getVbusVoltage();
+      // int32_t diff = set_voltage-curr_voltage;
+      // if (diff > 100) {
+      //   dac_value-=10;
+      //   HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, dac_value);
+      // }else if (diff < -100) {
+      //   dac_value+=10;
+      //   HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, dac_value);
+      // }
+    }
+    osDelay(50);
+  }
+  /* USER CODE END 5 */
+}
 /* USER CODE END 4 */
 
 /* USER CODE BEGIN Header_StartDefaultTask */

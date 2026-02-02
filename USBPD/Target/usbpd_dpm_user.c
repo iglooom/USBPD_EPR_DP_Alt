@@ -63,8 +63,6 @@ typedef struct
 /** @defgroup USBPD_USER_PRIVATE_DEFINES USBPD USER Private Defines
   * @{
   */
-#define DPM_GUI_NOTIF_ISCONNECTED       (1 << 5)
-#define DPM_GUI_NOTIF_POWER_EVENT       (1 << 15)
 #if (osCMSIS < 0x20000U)
 void                USBPD_DPM_UserExecute(void const *argument);
 #else
@@ -118,9 +116,6 @@ void                USBPD_DPM_UserExecute(void *argument);
 /** @defgroup USBPD_USER_PRIVATE_VARIABLES USBPD USER Private Variables
   * @{
   */
-GUI_NOTIFICATION_POST         DPM_GUI_PostNotificationMessage   = NULL;
-GUI_NOTIFICATION_FORMAT_SEND  DPM_GUI_FormatAndSendNotification = NULL;
-GUI_SAVE_INFO                 DPM_GUI_SaveInfo                  = NULL;
 
 /* USER CODE BEGIN Private_Variables */
 /* Method used to find the "best" PDO */
@@ -188,20 +183,6 @@ USBPD_StatusTypeDef USBPD_DPM_UserInit(void)
 }
 
 /**
-  * @brief  Function to set the function ptr linked to GUI interface
-  * @param  PtrFormatSend Pointer on function to format and send GUI notifications
-  * @param  PtrPost       Pointer on function to send GUI notifications
-  * @param  PtrSaveInfo   Pointer on function to save information from Port Partner
-  * @retval None
-  */
-void USBPD_DPM_SetNotification_GUI(GUI_NOTIFICATION_FORMAT_SEND PtrFormatSend, GUI_NOTIFICATION_POST PtrPost, GUI_SAVE_INFO PtrSaveInfo)
-{
-  DPM_GUI_PostNotificationMessage   = PtrPost;
-  DPM_GUI_FormatAndSendNotification = PtrFormatSend;
-  DPM_GUI_SaveInfo                  = PtrSaveInfo;
-}
-
-/**
   * @brief  User delay implementation which is OS dependent
   * @param  Time time in ms
   * @retval None
@@ -235,27 +216,6 @@ void USBPD_DPM_UserExecute(void *argument)
   */
 void USBPD_DPM_UserCableDetection(uint8_t PortNum, USBPD_CAD_EVENT State)
 {
-  DPM_USER_DEBUG_TRACE(PortNum, "USBPD_DPM_UserCableDetection");
-  switch(State)
-  {
-  case USBPD_CAD_EVENT_ATTEMC:
-  case USBPD_CAD_EVENT_ATTACHED:
-#if defined(_VCONN_SUPPORT)
-      DPM_Params[PortNum].VconnStatus = USBPD_TRUE;
-#endif /* _VCONN_SUPPORT */
-    /* Format and send a notification to GUI if enabled */
-    if (NULL != DPM_GUI_FormatAndSendNotification)
-    {
-      DPM_GUI_FormatAndSendNotification(PortNum, DPM_GUI_NOTIF_ISCONNECTED, 0);
-    }
-    break;
-  default :
-    /* Format and send a notification to GUI if enabled */
-    if (NULL != DPM_GUI_FormatAndSendNotification)
-    {
-      DPM_GUI_FormatAndSendNotification(PortNum, DPM_GUI_NOTIF_ISCONNECTED | DPM_GUI_NOTIF_POWER_EVENT, 0);
-    }
-  }
 /* USER CODE BEGIN USBPD_DPM_UserCableDetection */
 DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_DPM_UserCableDetection");
   switch(State)
@@ -297,7 +257,7 @@ void USBPD_DPM_UserTimerCounter(uint8_t PortNum)
 {
 /* USER CODE BEGIN USBPD_DPM_UserTimerCounter */
 
-  /* USER CODE END USBPD_DPM_UserTimerCounter */
+/* USER CODE END USBPD_DPM_UserTimerCounter */
 }
 
 /**
@@ -316,11 +276,6 @@ void USBPD_DPM_UserTimerCounter(uint8_t PortNum)
   */
 void USBPD_DPM_Notification(uint8_t PortNum, USBPD_NotifyEventValue_TypeDef EventVal)
 {
-  /* Forward PE notifications to GUI if enabled */
-  if (NULL != DPM_GUI_PostNotificationMessage)
-  {
-    DPM_GUI_PostNotificationMessage(PortNum, EventVal);
-  }
 /* USER CODE BEGIN USBPD_DPM_Notification */
   /* Manage event notified by the stack? */
   switch(EventVal)
@@ -391,18 +346,6 @@ USBPD_StatusTypeDef USBPD_DPM_SetupNewPower(uint8_t PortNum)
 }
 
 /**
-  * @brief  Evaluate the swap request from PE.
-  * @param  PortNum The current port number
-  * @retval USBPD_ACCEPT, USBPD_WAIT, USBPD_REJECT
-  */
-USBPD_StatusTypeDef USBPD_DPM_EvaluatePowerRoleSwap(uint8_t PortNum)
-{
-/* USER CODE BEGIN USBPD_DPM_EvaluatePowerRoleSwap */
-  return USBPD_ACCEPT;
-/* USER CODE END USBPD_DPM_EvaluatePowerRoleSwap */
-}
-
-/**
   * @brief  DPM callback to allow PE to retrieve information from DPM/PWR_IF.
   * @param  PortNum Port number
   * @param  DataId  Type of data to be updated in DPM based on @ref USBPD_CORE_DataInfoType_TypeDef
@@ -440,11 +383,7 @@ void USBPD_DPM_GetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
     break;
   case USBPD_CORE_DATATYPE_SNK_PDP_EPR:       /*!< Retrieve EPR Sink Operational PDP                    */
       *Size = 1;
-#if defined(USBPDCORE_SNK_CAPA_EXT)
-      Ptr[0] = DPM_USER_Settings[PortNum].DPM_SNKExtendedCapa.EPRSinkOperationalPDP;
-#else
       Ptr[0] = 0U;
-#endif /* USBPDCORE_SNK_CAPA_EXT */
     break;
 #endif /* USBPDCORE_EPR */
 //  case USBPD_CORE_PPS_STATUS:                 /*!< PPS Status message content                          */
@@ -636,11 +575,6 @@ void USBPD_DPM_SetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
   }
 /* USER CODE END USBPD_DPM_SetDataInfo */
 
-  /* Forward info to GUI if enabled */
-  if (NULL != DPM_GUI_SaveInfo)
-  {
-    DPM_GUI_SaveInfo(PortNum, DataId, Ptr, Size);
-  }
 }
 
 /**
@@ -651,7 +585,6 @@ void USBPD_DPM_SetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
   */
 USBPD_StatusTypeDef USBPD_DPM_EvaluateRequest(uint8_t PortNum, USBPD_CORE_PDO_Type_TypeDef *PtrPowerObject)
 {
-  DPM_USER_DEBUG_TRACE(PortNum, "USBPD_DPM_EvaluateRequest");
 /* USER CODE BEGIN USBPD_DPM_EvaluateRequest */
   USBPD_SNKRDO_TypeDef rdo;
   USBPD_PDO_TypeDef pdo;
@@ -757,80 +690,6 @@ USBPD_StatusTypeDef USBPD_DPM_EvaluateRequest(uint8_t PortNum, USBPD_CORE_PDO_Ty
   /* USBPD_DPM_EvaluateRequest: Source accepts the requested power */
   return USBPD_ACCEPT;
 /* USER CODE END USBPD_DPM_EvaluateRequest */
-}
-
-/**
-  * @brief  Evaluate received Capabilities Message from Source port and prepare the request message
-  * @param  PortNum         Port number
-  * @param  PtrRequestData  Pointer on selected request data object
-  * @param  PtrPowerObjectType  Pointer on the power data object
-  * @retval None
-  */
-void USBPD_DPM_SNK_EvaluateCapabilities(uint8_t PortNum, uint32_t *PtrRequestData, USBPD_CORE_PDO_Type_TypeDef *PtrPowerObjectType)
-{
-/* USER CODE BEGIN USBPD_DPM_SNK_EvaluateCapabilities */
-  USBPD_PDO_TypeDef  fixed_pdo;
-  USBPD_SNKRDO_TypeDef rdo;
-  USBPD_HandleTypeDef *pdhandle = &DPM_Ports[PortNum];
-  USBPD_USER_SettingsTypeDef *puser = (USBPD_USER_SettingsTypeDef *)&DPM_USER_Settings[PortNum];
-  USBPD_DPM_SNKPowerRequestDetails_TypeDef snkpowerrequestdetails;
-  uint32_t pdoindex, size;
-  uint32_t snkpdolist[USBPD_MAX_NB_PDO];
-  USBPD_PDO_TypeDef snk_fixed_pdo;
-
-  snkpowerrequestdetails.RequestedVoltageInmVunits = 0;
-  snkpowerrequestdetails.OperatingCurrentInmAunits = 0;
-
-  /* USBPD_DPM_EvaluateCapabilities: Port Partner Requests Max Voltage */
-
-  /* Find the Pdo index for the requested voltage */
-  pdoindex = DPM_FindVoltageIndex(PortNum, &snkpowerrequestdetails, USBPD_DPM_PDO_Sel_Method);
-
-  /* Initialize RDO */
-  rdo.d32 = 0;
-
-  /* If no valid SNK PDO or if no SRC PDO match found (index>=nb of valid received SRC PDOs or function returned DPM_NO_SRC_PDO_FOUND*/
-  if (pdoindex >= pdhandle->DPM_NumberOfRcvSRCPDO)
-  {
-#if defined(_TRACE)
-    USBPD_TRACE_Add(USBPD_TRACE_DEBUG, PortNum, 0, (uint8_t *) "PE_EvaluateCapability: could not find desired voltage", sizeof("PE_EvaluateCapability: could not find desired voltage"));
-#endif /* _TRACE */
-    fixed_pdo.d32 = pdhandle->DPM_ListOfRcvSRCPDO[0];
-    /* Read SNK PDO list for retrieving useful data to fill in RDO */
-    USBPD_PWR_IF_GetPortPDOs(PortNum, USBPD_CORE_DATATYPE_SNK_PDO, (uint8_t*)&snkpdolist[0], &size);
-    /* Store value of 1st SNK PDO (Fixed) in local variable */
-    snk_fixed_pdo.d32 = snkpdolist[0];
-    rdo.FixedVariableRDO.ObjectPosition = 1;
-    rdo.FixedVariableRDO.OperatingCurrentIn10mAunits  = fixed_pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
-    rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = fixed_pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
-    rdo.FixedVariableRDO.CapabilityMismatch = 1;
-    rdo.FixedVariableRDO.USBCommunicationsCapable = snk_fixed_pdo.SNKFixedPDO.USBCommunicationsCapable;
-    DPM_Ports[PortNum].DPM_RequestedCurrent = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits;
-
-    pdhandle->DPM_RequestDOMsg = rdo.d32;
-    *PtrPowerObjectType = USBPD_CORE_PDO_TYPE_FIXED;
-    *PtrRequestData     = rdo.d32;
-    pdhandle->DPM_RequestedVoltage = 5000;
-    return;
-  }
-  DPM_SNK_BuildRDOfromSelectedPDO(PortNum, pdoindex, &snkpowerrequestdetails,&rdo, PtrPowerObjectType);
-
-  *PtrRequestData = pdhandle->DPM_RequestDOMsg;
-/* USER CODE END USBPD_DPM_SNK_EvaluateCapabilities */
-}
-
-/**
-  * @brief  Power role swap status update
-  * @param  PortNum Port number
-  * @param  CurrentRole the current role
-  * @param  Status status on power role swap event
-  * @retval None
-  */
-void USBPD_DPM_PowerRoleSwap(uint8_t PortNum, USBPD_PortPowerRole_TypeDef CurrentRole, USBPD_PRS_Status_TypeDef Status)
-{
-/* USER CODE BEGIN USBPD_DPM_PowerRoleSwap */
-  DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_DPM_PowerRoleSwap");
-/* USER CODE END USBPD_DPM_PowerRoleSwap */
 }
 
 /**
@@ -956,9 +815,9 @@ USBPD_FunctionalState USBPD_DPM_IsPowerReady(uint8_t PortNum, USBPD_VSAFE_Status
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestHardReset(uint8_t PortNum)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_HardReset(PortNum);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "HARD RESET not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_HardReset(PortNum);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "HARD RESET not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -970,9 +829,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestHardReset(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestCableReset(uint8_t PortNum)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CableReset(PortNum);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "CABLE RESET not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_CableReset(PortNum);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "CABLE RESET not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -982,9 +841,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestCableReset(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGotoMin(uint8_t PortNum)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GOTOMIN, USBPD_SOPTYPE_SOP);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "GOTOMIN not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GOTOMIN, USBPD_SOPTYPE_SOP);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "GOTOMIN not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -996,9 +855,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestGotoMin(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestPing(uint8_t PortNum)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_PING, USBPD_SOPTYPE_SOP);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "PING not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_PING, USBPD_SOPTYPE_SOP);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "PING not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1015,8 +874,8 @@ USBPD_StatusTypeDef USBPD_DPM_RequestMessageRequest(uint8_t PortNum, uint8_t Ind
   /* To be adapted to call the PE function */
   /*       _status = USBPD_PE_Send_Request(PortNum, rdo.d32, pdo_object);*/
 //   DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_DPM_RequestMessageRequest");
-// /* USER CODE END USBPD_DPM_RequestMessageRequest */
-//   DPM_USER_ERROR_TRACE(PortNum, _status, "REQUEST not accepted by the stack");
+/* USER CODE END USBPD_DPM_RequestMessageRequest */
+  DPM_USER_ERROR_TRACE(PortNum, _status, "REQUEST not accepted by the stack");
   return _status;
 }
 
@@ -1027,9 +886,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestMessageRequest(uint8_t PortNum, uint8_t Ind
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGetSourceCapability(uint8_t PortNum)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SRC_CAP, USBPD_SOPTYPE_SOP);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SRC_CAPA not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SRC_CAP, USBPD_SOPTYPE_SOP);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SRC_CAPA not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1039,9 +898,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestGetSourceCapability(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGetSinkCapability(uint8_t PortNum)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SNK_CAP, USBPD_SOPTYPE_SOP);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SINK_CAPA not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SNK_CAP, USBPD_SOPTYPE_SOP);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SINK_CAPA not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1051,9 +910,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestGetSinkCapability(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestDataRoleSwap(uint8_t PortNum)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_DR_SWAP, USBPD_SOPTYPE_SOP);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "DRS not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_DR_SWAP, USBPD_SOPTYPE_SOP);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "DRS not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1063,8 +922,7 @@ USBPD_StatusTypeDef USBPD_DPM_RequestDataRoleSwap(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestPowerRoleSwap(uint8_t PortNum)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_PR_SWAP, USBPD_SOPTYPE_SOP);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "PRS not accepted by the stack");
+  DPM_USER_ERROR_TRACE(PortNum, USBPD_ERROR, "PRS not accepted by the stack");
   return USBPD_ERROR;
 }
 
@@ -1075,9 +933,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestPowerRoleSwap(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVconnSwap(uint8_t PortNum)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_VCONN_SWAP, USBPD_SOPTYPE_SOP);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "VCS not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_VCONN_SWAP, USBPD_SOPTYPE_SOP);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "VCS not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1088,9 +946,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestVconnSwap(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestSoftReset(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_SOFT_RESET, SOPType);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "SOFT_RESET not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_SOFT_RESET, SOPType);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "SOFT_RESET not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1101,9 +959,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestSoftReset(uint8_t PortNum, USBPD_SOPType_Ty
 USBPD_StatusTypeDef USBPD_DPM_RequestSourceCapability(uint8_t PortNum)
 {
   /* PE will directly get the PDO saved in structure @ref PWR_Port_PDO_Storage */
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_DataMessage(PortNum, USBPD_DATAMSG_SRC_CAPABILITIES, NULL);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "SRC_CAPA not accepted by the stack");
-  return USBPD_ERROR;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_DataMessage(PortNum, USBPD_DATAMSG_SRC_CAPABILITIES, NULL);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "SRC_CAPA not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1114,15 +972,15 @@ USBPD_StatusTypeDef USBPD_DPM_RequestSourceCapability(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoveryIdentify(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType)
 {
-//   USBPD_StatusTypeDef _status = USBPD_ERROR;
-// /* USER CODE BEGIN USBPD_DPM_RequestVDM_DiscoveryIdentify */
+  USBPD_StatusTypeDef _status = USBPD_ERROR;
+/* USER CODE BEGIN USBPD_DPM_RequestVDM_DiscoveryIdentify */
 //   if (USBPD_SOPTYPE_SOP == SOPType)
 //   {
 //     _status = USBPD_PE_SVDM_RequestIdentity(PortNum, SOPType);
 //   }
-// /* USER CODE END USBPD_DPM_RequestVDM_DiscoveryIdentify */
-//   DPM_USER_ERROR_TRACE(PortNum, _status, "VDM Discovery Ident not accepted by the stack");
-  return USBPD_ERROR;
+/* USER CODE END USBPD_DPM_RequestVDM_DiscoveryIdentify */
+  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM Discovery Ident not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1133,9 +991,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoveryIdentify(uint8_t PortNum, USBP
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoverySVID(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestSVID(PortNum, SOPType);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "VDM discovery SVID not accepted by the stack");
-  return USBPD_NOTSUPPORTED;
+  USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestSVID(PortNum, SOPType);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM discovery SVID not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1147,9 +1005,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoverySVID(uint8_t PortNum, USBPD_SO
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoveryMode(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType, uint16_t SVID)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestMode(PortNum, SOPType, SVID);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "VDM Discovery mode not accepted by the stack");
-  return USBPD_NOTSUPPORTED;
+  USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestMode(PortNum, SOPType, SVID);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM Discovery mode not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1162,9 +1020,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestVDM_DiscoveryMode(uint8_t PortNum, USBPD_SO
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVDM_EnterMode(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType, uint16_t SVID, uint8_t ModeIndex)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestModeEnter(PortNum, SOPType, SVID, ModeIndex);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "VDM mode enter not accepted by the stack");
-  return USBPD_NOTSUPPORTED;
+  USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestModeEnter(PortNum, SOPType, SVID, ModeIndex);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM mode enter not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1177,9 +1035,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestVDM_EnterMode(uint8_t PortNum, USBPD_SOPTyp
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestVDM_ExitMode(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType, uint16_t SVID, uint8_t ModeIndex)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestModeExit(PortNum, SOPType, SVID, ModeIndex);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "VDM mode exit not accepted by the stack");
-  return USBPD_NOTSUPPORTED;
+  USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestModeExit(PortNum, SOPType, SVID, ModeIndex);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM mode exit not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1228,9 +1086,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestDisplayPortConfig(uint8_t PortNum, USBPD_SO
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestAttention(uint8_t PortNum, USBPD_SOPType_TypeDef SOPType, uint16_t SVID)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestAttention(PortNum, SOPType, SVID);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "VDM ATTENTION not accepted by the stack");
-  return USBPD_NOTSUPPORTED;
+  USBPD_StatusTypeDef _status = USBPD_PE_SVDM_RequestAttention(PortNum, SOPType, SVID);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "VDM ATTENTION not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1241,9 +1099,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestAttention(uint8_t PortNum, USBPD_SOPType_Ty
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestAlert(uint8_t PortNum, USBPD_ADO_TypeDef Alert)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_DataMessage(PortNum, USBPD_DATAMSG_ALERT, (uint32_t*)&Alert.d32);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "ALERT not accepted by the stack");
-  return USBPD_NOTSUPPORTED;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_DataMessage(PortNum, USBPD_DATAMSG_ALERT, (uint32_t*)&Alert.d32);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "ALERT not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1253,9 +1111,9 @@ USBPD_StatusTypeDef USBPD_DPM_RequestAlert(uint8_t PortNum, USBPD_ADO_TypeDef Al
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGetSourceCapabilityExt(uint8_t PortNum)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SRC_CAPEXT, USBPD_SOPTYPE_SOP);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SRC_CAPA_EXT not accepted by the stack");
-  return USBPD_NOTSUPPORTED;
+  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SRC_CAPEXT, USBPD_SOPTYPE_SOP);
+  DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SRC_CAPA_EXT not accepted by the stack");
+  return _status;
 }
 
 /**
@@ -1265,9 +1123,8 @@ USBPD_StatusTypeDef USBPD_DPM_RequestGetSourceCapabilityExt(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGetSinkCapabilityExt(uint8_t PortNum)
 {
-  // USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SNK_CAPEXT, USBPD_SOPTYPE_SOP);
-  // DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SINK_CAPA_EXT not accepted by the stack");
-  return USBPD_NOTSUPPORTED;
+  DPM_USER_ERROR_TRACE(PortNum, USBPD_ERROR, "GET_SINK_CAPA_EXT not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -1767,131 +1624,132 @@ uint32_t USBPD_DPM_SNK_EvaluateMatchWithSRCPDO(uint8_t PortNum, uint32_t SrcPDO,
   */
 static uint32_t DPM_FindVoltageIndex(uint32_t PortNum, USBPD_DPM_SNKPowerRequestDetails_TypeDef* PtrRequestPowerDetails, uint8_t Method)
 {
-  uint32_t *ptpdoarray;
-  USBPD_PDO_TypeDef  pdo;
-  uint32_t voltage;
-  uint32_t reqvoltage;
-  uint32_t nbpdo;
-  uint32_t allowablepower;
-  uint32_t selpower;
-  uint32_t allowablecurrent;
-  uint32_t selcurrent;
-  uint32_t curr_index = DPM_NO_SRC_PDO_FOUND;
-  uint32_t temp_index;
-  USBPD_USER_SettingsTypeDef *puser = (USBPD_USER_SettingsTypeDef *)&DPM_USER_Settings[PortNum];
-
-  allowablepower = 0;
-  selpower       = 0;
-  reqvoltage     = 0;
-  voltage        = 0;
-  selcurrent     = 0;
-
-  /* Search PDO index among Source PDO of Port */
-  nbpdo = DPM_Ports[PortNum].DPM_NumberOfRcvSRCPDO;
-  ptpdoarray = DPM_Ports[PortNum].DPM_ListOfRcvSRCPDO;
-
-  /* search the best PDO in the list of source PDOs */
-  for (temp_index = 0; temp_index < nbpdo; temp_index++)
-  {
-    pdo.d32 = ptpdoarray[temp_index];
-
-    /* Check if the received source PDO is matching any of the SNK PDO */
-    allowablepower = 0;
-    if (USBPD_TRUE == USBPD_DPM_SNK_EvaluateMatchWithSRCPDO(PortNum, pdo.d32, &voltage, &allowablepower))
-    {
-      allowablecurrent = (allowablepower / voltage) * 1000U;
-
-      /* Choose the best PDO depending on the user preferences */
-      switch (Method)
-      {
-        case PDO_SEL_METHOD_MAX_PWR:
-          if (allowablepower > selpower)
-          {
-            /* Consider the current PDO the best one until now */
-            curr_index = temp_index;
-            selpower   = allowablepower;
-            reqvoltage = voltage;
-            selcurrent = allowablecurrent;
-          }
-          break;
-
-        case PDO_SEL_METHOD_MIN_PWR:
-          if ((allowablepower < selpower) || (selpower == 0))
-          {
-            /* Consider the current PDO the best one until now */
-            curr_index = temp_index;
-            selpower   = allowablepower;
-            reqvoltage = voltage;
-            selcurrent = allowablecurrent;
-          }
-          break;
-
-        case PDO_SEL_METHOD_MAX_VOLT:
-          if (voltage > reqvoltage)
-          {
-            /* Consider the current PDO the best one until now */
-            curr_index = temp_index;
-            selpower   = allowablepower;
-            reqvoltage = voltage;
-            selcurrent = allowablecurrent;
-          }
-          break;
-
-        case PDO_SEL_METHOD_MIN_VOLT:
-          if ((voltage < reqvoltage) || (reqvoltage == 0))
-          {
-            /* Consider the current PDO the best one until now */
-            curr_index = temp_index;
-            selpower   = allowablepower;
-            reqvoltage = voltage;
-            selcurrent = allowablecurrent;
-          }
-          break;
-
-        case PDO_SEL_METHOD_MAX_CUR:
-          if (allowablecurrent > selcurrent)
-          {
-            /* Consider the current PDO the best one until now */
-            curr_index = temp_index;
-            selpower   = allowablepower;
-            reqvoltage = voltage;
-            selcurrent = allowablecurrent;
-          }
-          break;
-
-        case PDO_SEL_METHOD_MIN_CUR:
-          if ((allowablecurrent < selcurrent) || (selcurrent == 0))
-          {
-            /* Consider the current PDO the best one until now */
-            curr_index = temp_index;
-            selpower   = allowablepower;
-            reqvoltage = voltage;
-            selcurrent = allowablecurrent;
-          }
-          break;
-
-        default:
-          /* Default behavior: last PDO is selected */
-          curr_index = temp_index;
-          selpower   = allowablepower;
-          reqvoltage = voltage;
-          selcurrent = allowablecurrent;
-      }
-    }
-  }
-
-  /* If a suitable PDO was found */
-  if (curr_index != DPM_NO_SRC_PDO_FOUND)
-  {
-    /* Fill the request power details */
-    PtrRequestPowerDetails->MaxOperatingCurrentInmAunits = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits;
-    PtrRequestPowerDetails->OperatingCurrentInmAunits    = (1000U * selpower) / reqvoltage;
-    PtrRequestPowerDetails->MaxOperatingPowerInmWunits   = puser->DPM_SNKRequestedPower.MaxOperatingPowerInmWunits;
-    PtrRequestPowerDetails->OperatingPowerInmWunits      = selpower;
-    PtrRequestPowerDetails->RequestedVoltageInmVunits    = reqvoltage;
-  }
-
-  return curr_index;
+  return DPM_NO_SRC_PDO_FOUND;
+  // uint32_t *ptpdoarray;
+  // USBPD_PDO_TypeDef  pdo;
+  // uint32_t voltage;
+  // uint32_t reqvoltage;
+  // uint32_t nbpdo;
+  // uint32_t allowablepower;
+  // uint32_t selpower;
+  // uint32_t allowablecurrent;
+  // uint32_t selcurrent;
+  // uint32_t curr_index = DPM_NO_SRC_PDO_FOUND;
+  // uint32_t temp_index;
+  // USBPD_USER_SettingsTypeDef *puser = (USBPD_USER_SettingsTypeDef *)&DPM_USER_Settings[PortNum];
+  //
+  // allowablepower = 0;
+  // selpower       = 0;
+  // reqvoltage     = 0;
+  // voltage        = 0;
+  // selcurrent     = 0;
+  //
+  // /* Search PDO index among Source PDO of Port */
+  // nbpdo = DPM_Ports[PortNum].DPM_NumberOfRcvSRCPDO;
+  // ptpdoarray = DPM_Ports[PortNum].DPM_ListOfRcvSRCPDO;
+  //
+  // /* search the best PDO in the list of source PDOs */
+  // for (temp_index = 0; temp_index < nbpdo; temp_index++)
+  // {
+  //   pdo.d32 = ptpdoarray[temp_index];
+  //
+  //   /* Check if the received source PDO is matching any of the SNK PDO */
+  //   allowablepower = 0;
+  //   if (USBPD_TRUE == USBPD_DPM_SNK_EvaluateMatchWithSRCPDO(PortNum, pdo.d32, &voltage, &allowablepower))
+  //   {
+  //     allowablecurrent = (allowablepower / voltage) * 1000U;
+  //
+  //     /* Choose the best PDO depending on the user preferences */
+  //     switch (Method)
+  //     {
+  //       case PDO_SEL_METHOD_MAX_PWR:
+  //         if (allowablepower > selpower)
+  //         {
+  //           /* Consider the current PDO the best one until now */
+  //           curr_index = temp_index;
+  //           selpower   = allowablepower;
+  //           reqvoltage = voltage;
+  //           selcurrent = allowablecurrent;
+  //         }
+  //         break;
+  //
+  //       case PDO_SEL_METHOD_MIN_PWR:
+  //         if ((allowablepower < selpower) || (selpower == 0))
+  //         {
+  //           /* Consider the current PDO the best one until now */
+  //           curr_index = temp_index;
+  //           selpower   = allowablepower;
+  //           reqvoltage = voltage;
+  //           selcurrent = allowablecurrent;
+  //         }
+  //         break;
+  //
+  //       case PDO_SEL_METHOD_MAX_VOLT:
+  //         if (voltage > reqvoltage)
+  //         {
+  //           /* Consider the current PDO the best one until now */
+  //           curr_index = temp_index;
+  //           selpower   = allowablepower;
+  //           reqvoltage = voltage;
+  //           selcurrent = allowablecurrent;
+  //         }
+  //         break;
+  //
+  //       case PDO_SEL_METHOD_MIN_VOLT:
+  //         if ((voltage < reqvoltage) || (reqvoltage == 0))
+  //         {
+  //           /* Consider the current PDO the best one until now */
+  //           curr_index = temp_index;
+  //           selpower   = allowablepower;
+  //           reqvoltage = voltage;
+  //           selcurrent = allowablecurrent;
+  //         }
+  //         break;
+  //
+  //       case PDO_SEL_METHOD_MAX_CUR:
+  //         if (allowablecurrent > selcurrent)
+  //         {
+  //           /* Consider the current PDO the best one until now */
+  //           curr_index = temp_index;
+  //           selpower   = allowablepower;
+  //           reqvoltage = voltage;
+  //           selcurrent = allowablecurrent;
+  //         }
+  //         break;
+  //
+  //       case PDO_SEL_METHOD_MIN_CUR:
+  //         if ((allowablecurrent < selcurrent) || (selcurrent == 0))
+  //         {
+  //           /* Consider the current PDO the best one until now */
+  //           curr_index = temp_index;
+  //           selpower   = allowablepower;
+  //           reqvoltage = voltage;
+  //           selcurrent = allowablecurrent;
+  //         }
+  //         break;
+  //
+  //       default:
+  //         /* Default behavior: last PDO is selected */
+  //         curr_index = temp_index;
+  //         selpower   = allowablepower;
+  //         reqvoltage = voltage;
+  //         selcurrent = allowablecurrent;
+  //     }
+  //   }
+  // }
+  //
+  // /* If a suitable PDO was found */
+  // if (curr_index != DPM_NO_SRC_PDO_FOUND)
+  // {
+  //   /* Fill the request power details */
+  //   PtrRequestPowerDetails->MaxOperatingCurrentInmAunits = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits;
+  //   PtrRequestPowerDetails->OperatingCurrentInmAunits    = (1000U * selpower) / reqvoltage;
+  //   PtrRequestPowerDetails->MaxOperatingPowerInmWunits   = puser->DPM_SNKRequestedPower.MaxOperatingPowerInmWunits;
+  //   PtrRequestPowerDetails->OperatingPowerInmWunits      = selpower;
+  //   PtrRequestPowerDetails->RequestedVoltageInmVunits    = reqvoltage;
+  // }
+  //
+  // return curr_index;
 }
 
 /**
@@ -1907,111 +1765,111 @@ void DPM_SNK_BuildRDOfromSelectedPDO(uint8_t PortNum, uint8_t IndexSrcPDO,
                                      USBPD_DPM_SNKPowerRequestDetails_TypeDef *PtrRequestPowerDetails,
                                      USBPD_SNKRDO_TypeDef* Rdo, USBPD_CORE_PDO_Type_TypeDef *PtrPowerObject)
 {
-  uint32_t mv = 0, mw = 0, ma = 0, size;
-  USBPD_PDO_TypeDef  pdo;
-  USBPD_SNKRDO_TypeDef rdo;
-  USBPD_HandleTypeDef *pdhandle = &DPM_Ports[PortNum];
-  USBPD_USER_SettingsTypeDef *puser = (USBPD_USER_SettingsTypeDef *)&DPM_USER_Settings[PortNum];
-  uint32_t snkpdolist[USBPD_MAX_NB_PDO];
-  USBPD_PDO_TypeDef snk_fixed_pdo;
-  /* Initialize RDO */
-  rdo.d32 = 0;
-  /* Read SNK PDO list for retrieving useful data to fill in RDO */
-  USBPD_PWR_IF_GetPortPDOs(PortNum, USBPD_CORE_DATATYPE_SNK_PDO, (uint8_t*)&snkpdolist[0], &size);
-  /* Store value of 1st SNK PDO (Fixed) in local variable */
-  snk_fixed_pdo.d32 = snkpdolist[0];
-  /* Set common fields in RDO */
-  pdo.d32 = pdhandle->DPM_ListOfRcvSRCPDO[0];
-  rdo.GenericRDO.USBCommunicationsCapable     = snk_fixed_pdo.SNKFixedPDO.USBCommunicationsCapable;
-  if (USBPD_SPECIFICATION_REV2 < DPM_Params[PortNum].PE_SpecRevision)
-  {
-    rdo.FixedVariableRDO.UnchunkedExtendedMessage = DPM_Settings[PortNum].PE_PD3_Support.d.PE_UnchunkSupport;
-    DPM_Params[PortNum].PE_UnchunkSupport   = USBPD_FALSE;
-    /* Set unchuncked bit if supported by port partner;*/
-    if (USBPD_TRUE == pdo.SRCFixedPDO.UnchunkedExtendedMessage)
-    {
-      DPM_Params[PortNum].PE_UnchunkSupport   = USBPD_TRUE;
-    }
-  }
-  /* If no valid SNK PDO or if no SRC PDO match found (index>=nb of valid received SRC PDOs */
-  if ((size < 1) || (IndexSrcPDO >= pdhandle->DPM_NumberOfRcvSRCPDO))
-  {
-    /* USBPD_DPM_EvaluateCapabilities: Mismatch, could not find desired pdo index */
-#ifdef _TRACE
-    USBPD_TRACE_Add(USBPD_TRACE_DEBUG, PortNum, 0, (uint8_t *)"DPM_SNK_BuildRDOfromSelectedPDO: Pb in SRC PDO selection",
-                    sizeof("DPM_SNK_BuildRDOfromSelectedPDO: Pb in SRC PDO selection"));
-#endif /* _TRACE */
-    rdo.FixedVariableRDO.ObjectPosition = 1;
-    rdo.FixedVariableRDO.OperatingCurrentIn10mAunits  = pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
-    rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
-    rdo.FixedVariableRDO.CapabilityMismatch           = 1;
-    rdo.FixedVariableRDO.USBCommunicationsCapable     = snk_fixed_pdo.SNKFixedPDO.USBCommunicationsCapable;
-    DPM_Ports[PortNum].DPM_RequestedCurrent           = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits;
-    /* USBPD_DPM_EvaluateCapabilities: Mismatch, could not find desired pdo index */
-    pdhandle->DPM_RequestDOMsg = rdo.d32;
-    return;
-  }
-  /* Set the Object position */
-  rdo.GenericRDO.ObjectPosition               = IndexSrcPDO + 1;
-  rdo.GenericRDO.NoUSBSuspend                 = 0;
-  /* Extract power information from Power Data Object */
-  pdo.d32 = pdhandle->DPM_ListOfRcvSRCPDO[IndexSrcPDO];
-  *PtrPowerObject = pdo.GenericPDO.PowerObject;
-  /* Retrieve request details from SRC PDO selection */
-  mv = PtrRequestPowerDetails->RequestedVoltageInmVunits;
-  ma = PtrRequestPowerDetails->OperatingCurrentInmAunits;
-  switch(pdo.GenericPDO.PowerObject)
-  {
-  case USBPD_CORE_PDO_TYPE_FIXED:
-  case USBPD_CORE_PDO_TYPE_VARIABLE:
-    {
-      /* USBPD_DPM_EvaluateCapabilities: Mismatch, less power offered than the operating power */
-      ma = USBPD_MIN(ma, puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits);
-      mw = (ma * mv)/1000; /* mW */
-      DPM_Ports[PortNum].DPM_RequestedCurrent           = ma;
-      rdo.FixedVariableRDO.OperatingCurrentIn10mAunits  = ma / 10;
-      rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = ma / 10;
-      if(mw < puser->DPM_SNKRequestedPower.OperatingPowerInmWunits)
-      {
-        /* USBPD_DPM_EvaluateCapabilities: Mismatch, less power offered than the operating power */
-        rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits / 10;
-        rdo.FixedVariableRDO.CapabilityMismatch = 1;
-      }
-    }
-    break;
-  case USBPD_CORE_PDO_TYPE_BATTERY:
-    {
-      /* USBPD_DPM_EvaluateCapabilities: Battery Request Data Object */
-      mw = USBPD_MIN(PtrRequestPowerDetails->OperatingPowerInmWunits, puser->DPM_SNKRequestedPower.MaxOperatingPowerInmWunits); /* mW */
-      ma = (1000 * mw) / mv; /* mA */
-      ma = USBPD_MIN(ma, puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits);
-      DPM_Ports[PortNum].DPM_RequestedCurrent       = ma;
-      mw = (ma * mv)/1000; /* mW */
-      rdo.BatteryRDO.OperatingPowerIn250mWunits     = mw / 250;
-      rdo.BatteryRDO.MaxOperatingPowerIn250mWunits  = mw / 250;
-      if(mw < puser->DPM_SNKRequestedPower.OperatingPowerInmWunits)
-      {
-        /* Mismatch, less power offered than the operating power */
-        rdo.BatteryRDO.CapabilityMismatch = 1;
-      }
-    }
-    break;
-  case USBPD_CORE_PDO_TYPE_APDO:
-    {
-      DPM_Ports[PortNum].DPM_RequestedCurrent    = ma;
-      rdo.ProgRDO.ObjectPosition                 = IndexSrcPDO + 1;
-      rdo.ProgRDO.OperatingCurrentIn50mAunits    = ma / 50;
-      rdo.ProgRDO.OutputVoltageIn20mV            = mv / 20;
-    }
-    break;
-  default:
-    break;
-  }
-  pdhandle->DPM_RequestDOMsg = rdo.d32;
-  pdhandle->DPM_RDOPosition  = rdo.GenericRDO.ObjectPosition;
-  Rdo->d32 = pdhandle->DPM_RequestDOMsg;
-  /* Get the requested voltage */
-  pdhandle->DPM_RequestedVoltage = mv;
+//   uint32_t mv = 0, mw = 0, ma = 0, size;
+//   USBPD_PDO_TypeDef  pdo;
+//   USBPD_SNKRDO_TypeDef rdo;
+//   USBPD_HandleTypeDef *pdhandle = &DPM_Ports[PortNum];
+//   USBPD_USER_SettingsTypeDef *puser = (USBPD_USER_SettingsTypeDef *)&DPM_USER_Settings[PortNum];
+//   uint32_t snkpdolist[USBPD_MAX_NB_PDO];
+//   USBPD_PDO_TypeDef snk_fixed_pdo;
+//   /* Initialize RDO */
+//   rdo.d32 = 0;
+//   /* Read SNK PDO list for retrieving useful data to fill in RDO */
+//   USBPD_PWR_IF_GetPortPDOs(PortNum, USBPD_CORE_DATATYPE_SNK_PDO, (uint8_t*)&snkpdolist[0], &size);
+//   /* Store value of 1st SNK PDO (Fixed) in local variable */
+//   snk_fixed_pdo.d32 = snkpdolist[0];
+//   /* Set common fields in RDO */
+//   pdo.d32 = pdhandle->DPM_ListOfRcvSRCPDO[0];
+//   rdo.GenericRDO.USBCommunicationsCapable     = snk_fixed_pdo.SNKFixedPDO.USBCommunicationsCapable;
+//   if (USBPD_SPECIFICATION_REV2 < DPM_Params[PortNum].PE_SpecRevision)
+//   {
+//     rdo.FixedVariableRDO.UnchunkedExtendedMessage = DPM_Settings[PortNum].PE_PD3_Support.d.PE_UnchunkSupport;
+//     DPM_Params[PortNum].PE_UnchunkSupport   = USBPD_FALSE;
+//     /* Set unchuncked bit if supported by port partner;*/
+//     if (USBPD_TRUE == pdo.SRCFixedPDO.UnchunkedExtendedMessage)
+//     {
+//       DPM_Params[PortNum].PE_UnchunkSupport   = USBPD_TRUE;
+//     }
+//   }
+//   /* If no valid SNK PDO or if no SRC PDO match found (index>=nb of valid received SRC PDOs */
+//   if ((size < 1) || (IndexSrcPDO >= pdhandle->DPM_NumberOfRcvSRCPDO))
+//   {
+//     /* USBPD_DPM_EvaluateCapabilities: Mismatch, could not find desired pdo index */
+// #ifdef _TRACE
+//     USBPD_TRACE_Add(USBPD_TRACE_DEBUG, PortNum, 0, (uint8_t *)"DPM_SNK_BuildRDOfromSelectedPDO: Pb in SRC PDO selection",
+//                     sizeof("DPM_SNK_BuildRDOfromSelectedPDO: Pb in SRC PDO selection"));
+// #endif /* _TRACE */
+//     rdo.FixedVariableRDO.ObjectPosition = 1;
+//     rdo.FixedVariableRDO.OperatingCurrentIn10mAunits  = pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
+//     rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = pdo.SRCFixedPDO.MaxCurrentIn10mAunits;
+//     rdo.FixedVariableRDO.CapabilityMismatch           = 1;
+//     rdo.FixedVariableRDO.USBCommunicationsCapable     = snk_fixed_pdo.SNKFixedPDO.USBCommunicationsCapable;
+//     DPM_Ports[PortNum].DPM_RequestedCurrent           = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits;
+//     /* USBPD_DPM_EvaluateCapabilities: Mismatch, could not find desired pdo index */
+//     pdhandle->DPM_RequestDOMsg = rdo.d32;
+//     return;
+//   }
+//   /* Set the Object position */
+//   rdo.GenericRDO.ObjectPosition               = IndexSrcPDO + 1;
+//   rdo.GenericRDO.NoUSBSuspend                 = 0;
+//   /* Extract power information from Power Data Object */
+//   pdo.d32 = pdhandle->DPM_ListOfRcvSRCPDO[IndexSrcPDO];
+//   *PtrPowerObject = pdo.GenericPDO.PowerObject;
+//   /* Retrieve request details from SRC PDO selection */
+//   mv = PtrRequestPowerDetails->RequestedVoltageInmVunits;
+//   ma = PtrRequestPowerDetails->OperatingCurrentInmAunits;
+//   switch(pdo.GenericPDO.PowerObject)
+//   {
+//   case USBPD_CORE_PDO_TYPE_FIXED:
+//   case USBPD_CORE_PDO_TYPE_VARIABLE:
+//     {
+//       /* USBPD_DPM_EvaluateCapabilities: Mismatch, less power offered than the operating power */
+//       ma = USBPD_MIN(ma, puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits);
+//       mw = (ma * mv)/1000; /* mW */
+//       DPM_Ports[PortNum].DPM_RequestedCurrent           = ma;
+//       rdo.FixedVariableRDO.OperatingCurrentIn10mAunits  = ma / 10;
+//       rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = ma / 10;
+//       if(mw < puser->DPM_SNKRequestedPower.OperatingPowerInmWunits)
+//       {
+//         /* USBPD_DPM_EvaluateCapabilities: Mismatch, less power offered than the operating power */
+//         rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits / 10;
+//         rdo.FixedVariableRDO.CapabilityMismatch = 1;
+//       }
+//     }
+//     break;
+//   case USBPD_CORE_PDO_TYPE_BATTERY:
+//     {
+//       /* USBPD_DPM_EvaluateCapabilities: Battery Request Data Object */
+//       mw = USBPD_MIN(PtrRequestPowerDetails->OperatingPowerInmWunits, puser->DPM_SNKRequestedPower.MaxOperatingPowerInmWunits); /* mW */
+//       ma = (1000 * mw) / mv; /* mA */
+//       ma = USBPD_MIN(ma, puser->DPM_SNKRequestedPower.MaxOperatingCurrentInmAunits);
+//       DPM_Ports[PortNum].DPM_RequestedCurrent       = ma;
+//       mw = (ma * mv)/1000; /* mW */
+//       rdo.BatteryRDO.OperatingPowerIn250mWunits     = mw / 250;
+//       rdo.BatteryRDO.MaxOperatingPowerIn250mWunits  = mw / 250;
+//       if(mw < puser->DPM_SNKRequestedPower.OperatingPowerInmWunits)
+//       {
+//         /* Mismatch, less power offered than the operating power */
+//         rdo.BatteryRDO.CapabilityMismatch = 1;
+//       }
+//     }
+//     break;
+//   case USBPD_CORE_PDO_TYPE_APDO:
+//     {
+//       DPM_Ports[PortNum].DPM_RequestedCurrent    = ma;
+//       rdo.ProgRDO.ObjectPosition                 = IndexSrcPDO + 1;
+//       rdo.ProgRDO.OperatingCurrentIn50mAunits    = ma / 50;
+//       rdo.ProgRDO.OutputVoltageIn20mV            = mv / 20;
+//     }
+//     break;
+//   default:
+//     break;
+//   }
+//   pdhandle->DPM_RequestDOMsg = rdo.d32;
+//   pdhandle->DPM_RDOPosition  = rdo.GenericRDO.ObjectPosition;
+//   Rdo->d32 = pdhandle->DPM_RequestDOMsg;
+//   /* Get the requested voltage */
+//   pdhandle->DPM_RequestedVoltage = mv;
 }
 
 /**
