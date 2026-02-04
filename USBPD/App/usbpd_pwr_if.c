@@ -304,11 +304,32 @@ USBPD_StatusTypeDef USBPD_PWR_IF_Disable_VConn(uint8_t PortNum, CCxPin_TypeDef C
   */
 void USBPD_PWR_IF_GetPortPDOs(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef DataId, uint8_t *Ptr, uint32_t *Size)
 {
+  if (USBPD_PORT_0 == PortNum)
+  {
     if (DataId == USBPD_CORE_DATATYPE_SRC_PDO)
     {
       *Size = PORT0_NB_SOURCEPDO;
       memcpy(Ptr,PORT0_PDO_ListSRC, sizeof(uint32_t) * PORT0_NB_SOURCEPDO);
     }
+    else
+    {
+      *Size = PORT0_NB_SINKPDO;
+      memcpy(Ptr,PORT0_PDO_ListSNK, sizeof(uint32_t) * PORT0_NB_SINKPDO);
+    }
+  }
+  else
+  {
+    if (DataId == USBPD_CORE_DATATYPE_SRC_PDO)
+    {
+      *Size = PORT1_NB_SOURCEPDO;
+      memcpy(Ptr,PORT1_PDO_ListSRC, sizeof(uint32_t) * PORT1_NB_SOURCEPDO);
+    }
+    else
+    {
+      *Size = PORT1_NB_SINKPDO;
+      memcpy(Ptr,PORT1_PDO_ListSNK, sizeof(uint32_t) * PORT1_NB_SINKPDO);
+    }
+  }
 /* USER CODE BEGIN USBPD_PWR_IF_GetPortPDOs */
   uint32_t   nbpdo, index, nb_valid_pdo = 0;
   uint32_t   *ptpdoarray = NULL;

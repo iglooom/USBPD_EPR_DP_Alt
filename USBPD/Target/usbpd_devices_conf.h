@@ -51,35 +51,53 @@ extern "C" {
 
 /* defined used to configure function : USBPD_HW_GetUSPDInstance */
 #define UCPD_INSTANCE0 UCPD1
+#define UCPD_INSTANCE1 UCPD2
 
 /* defined used to configure function : USBPD_HW_Init_DMARxInstance,USBPD_HW_DeInit_DMARxInstance */
 
 #define UCPDDMA_INSTANCE0_CLOCKENABLE_RX  LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_DMA1)
+#define UCPDDMA_INSTANCE1_CLOCKENABLE_RX  LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_DMA1)
 
 #define UCPDDMA_INSTANCE0_DMA_RX  DMA1
+#define UCPDDMA_INSTANCE1_DMA_RX  DMA1
 
 #define UCPDDMA_INSTANCE0_REQUEST_RX   DMA_REQUEST_UCPD1_RX
+#define UCPDDMA_INSTANCE1_REQUEST_RX   DMA_REQUEST_UCPD2_RX
 
 #define UCPDDMA_INSTANCE0_LL_CHANNEL_RX   LL_DMA_CHANNEL_1
+#define UCPDDMA_INSTANCE1_LL_CHANNEL_RX   LL_DMA_CHANNEL_5
 
 #define UCPDDMA_INSTANCE0_CHANNEL_RX   DMA1_Channel1
+#define UCPDDMA_INSTANCE1_CHANNEL_RX   DMA1_Channel5
 
 /* defined used to configure function : USBPD_HW_Init_DMATxInstance, USBPD_HW_DeInit_DMATxInstance */
 #define UCPDDMA_INSTANCE0_CLOCKENABLE_TX  LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_DMA1)
+#define UCPDDMA_INSTANCE1_CLOCKENABLE_TX  LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_DMA1)
 
 #define UCPDDMA_INSTANCE0_DMA_TX  DMA1
+#define UCPDDMA_INSTANCE1_DMA_TX  DMA1
 
 #define UCPDDMA_INSTANCE0_REQUEST_TX   DMA_REQUEST_UCPD1_TX
+#define UCPDDMA_INSTANCE1_REQUEST_TX   DMA_REQUEST_UCPD2_TX
 
 #define UCPDDMA_INSTANCE0_LL_CHANNEL_TX   LL_DMA_CHANNEL_2
+#define UCPDDMA_INSTANCE1_LL_CHANNEL_TX   LL_DMA_CHANNEL_6
 
 #define UCPDDMA_INSTANCE0_CHANNEL_TX   DMA1_Channel2
+#define UCPDDMA_INSTANCE1_CHANNEL_TX   DMA1_Channel6
 
 /* defined used to configure  BSP_USBPD_SetFRSSignalling */
 #define UCPDFRS_INSTANCE0_FRSCC1
 #define UCPDFRS_INSTANCE0_FRSCC2
+#define UCPDFRS_INSTANCE1_FRSCC1
+#define UCPDFRS_INSTANCE1_FRSCC2
 
 #define UCPD_INSTANCE0_ENABLEIRQ  do{                                                                  \
+                                        NVIC_SetPriority(UCPD1_2_IRQn,2);                                \
+                                        NVIC_EnableIRQ(UCPD1_2_IRQn);                                    \
+                                    } while(0)
+
+#define UCPD_INSTANCE1_ENABLEIRQ  do{                                                                  \
                                         NVIC_SetPriority(UCPD1_2_IRQn,2);                                \
                                         NVIC_EnableIRQ(UCPD1_2_IRQn);                                    \
                                     } while(0)

@@ -4,9 +4,11 @@ enable_language(C ASM)
 # STM32CubeMX generated symbols (macros)
 set(MX_Defines_Syms 
 	USE_FULL_LL_DRIVER 
-	USBPD_PORT_COUNT=1 
+	USBPD_PORT_COUNT=2 
 	_RTOS 
+	_DRP 
 	_SRC 
+	_SNK 
 	_TRACE 
 	USBPDCORE_LIB_PD3_FULL 
 	USE_HAL_DRIVER 

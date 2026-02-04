@@ -35,6 +35,8 @@
 /* Define   ------------------------------------------------------------------*/
 #define PORT0_NB_SOURCEPDO         4U   /* Number of Source PDOs (applicable for port 0)   */
 #define PORT0_NB_SINKPDO           0U   /* Number of Sink PDOs (applicable for port 0)     */
+#define PORT1_NB_SOURCEPDO         0U   /* Number of Source PDOs (applicable for port 1)   */
+#define PORT1_NB_SINKPDO           0U   /* Number of Sink PDOs (applicable for port 1)     */
 /* USER CODE BEGIN Define */
 #define PORT0_NB_SOURCEPDO_EPR     1U   /* Number of EPR Source PDOs (applicable for port 0) */
 /* USER CODE END Define */
@@ -89,13 +91,36 @@ typedef struct
 #ifndef __USBPD_PWR_IF_C
 extern uint8_t USBPD_NbSRC_PDO;
 extern uint8_t USBPD_NbEPR_SRC_PDO;
-extern uint32_t PORT0_PDO_ListSRC[USBPD_MAX_NB_PDO];
-extern uint32_t PORT0_PDO_ListSNK[USBPD_MAX_NB_PDO];
 #else
 uint8_t USBPD_NbSRC_PDO = PORT0_NB_SOURCEPDO;
 uint8_t USBPD_NbEPR_SRC_PDO = PORT0_NB_SOURCEPDO_EPR;
+/* Definition of EPR Source PDO for Port 0 */
+uint32_t PORT0_PDO_ListSRC_EPR[USBPD_MAX_NB_EPRPDO] =
+{
+ /* EPR PDO 1 */
+ (
+   USBPD_PDO_TYPE_FIXED                 | /* Fixed supply PDO            */
+
+   USBPD_PDO_SRC_FIXED_SET_VOLTAGE(28000U)        | /* Voltage in mV               */
+   USBPD_PDO_SRC_FIXED_SET_MAX_CURRENT(5000U)     | /* Max current in mA           */
+   USBPD_PDO_SRC_FIXED_PEAKCURRENT_EQUAL          | /* Peak Current info           */
+   USBPD_PDO_SRC_FIXED_EPR_SUPPORTED                /* EPR Mode Capable            */
+ ),
+ /* EPR PDO 2 */ (0x00000000U),
+ /* EPR PDO 3 */ (0x00000000U),
+ /* EPR PDO 4 */ (0x00000000U),
+ /* EPR PDO 5 */ (0x00000000U),
+ /* EPR PDO 6 */ (0x00000000U),
+};
+#endif
 /* USER CODE END variables */
 
+#ifndef __USBPD_PWR_IF_C
+extern uint32_t PORT0_PDO_ListSRC[USBPD_MAX_NB_PDO];
+extern uint32_t PORT0_PDO_ListSNK[USBPD_MAX_NB_PDO];
+extern uint32_t PORT1_PDO_ListSRC[USBPD_MAX_NB_PDO];
+extern uint32_t PORT1_PDO_ListSNK[USBPD_MAX_NB_PDO];
+#else
 /* Definition of Source PDO for Port 0 */
 uint32_t PORT0_PDO_ListSRC[USBPD_MAX_NB_PDO] =
 {
@@ -108,7 +133,6 @@ uint32_t PORT0_PDO_ListSRC[USBPD_MAX_NB_PDO] =
     USBPD_PDO_SRC_FIXED_PEAKCURRENT_EQUAL          | /* Peak Current info           */
 
     /* Common definitions applicable to all PDOs, defined only in PDO 1 */
-    USBPD_PDO_SRC_FIXED_EPR_SUPPORTED |
     USBPD_PDO_SRC_FIXED_UNCHUNK_NOT_SUPPORTED      | /* Unchunked Extended Messages */
     USBPD_PDO_SRC_FIXED_DRD_SUPPORTED          | /* Dual-Role Data              */
     USBPD_PDO_SRC_FIXED_USBCOMM_NOT_SUPPORTED      | /* USB Communications          */
@@ -157,31 +181,35 @@ uint32_t PORT0_PDO_ListSNK[USBPD_MAX_NB_PDO] =
   /* PDO 7 */ (0x00000000U),
 };
 
+/* Definition of Source PDO for Port 1 */
+uint32_t PORT1_PDO_ListSRC[USBPD_MAX_NB_PDO] =
+{
+  /* PDO 1 */ (0x00000000U),
+  /* PDO 2 */ (0x00000000U),
+  /* PDO 3 */ (0x00000000U),
+  /* PDO 4 */ (0x00000000U),
+  /* PDO 5 */ (0x00000000U),
+  /* PDO 6 */ (0x00000000U),
+  /* PDO 7 */ (0x00000000U),
+};
 
+/* Definition of Sink PDO for Port 1 */
+uint32_t PORT1_PDO_ListSNK[USBPD_MAX_NB_PDO] =
+{
+  /* PDO 1 */ (0x00000000U),
+  /* PDO 2 */ (0x00000000U),
+  /* PDO 3 */ (0x00000000U),
+  /* PDO 4 */ (0x00000000U),
+  /* PDO 5 */ (0x00000000U),
+  /* PDO 6 */ (0x00000000U),
+  /* PDO 7 */ (0x00000000U),
+};
+#endif
 
 /* Exported functions --------------------------------------------------------*/
 
 /* USER CODE BEGIN functions */
-   /* Definition of EPR Source PDO for Port 0 */
-   uint32_t PORT0_PDO_ListSRC_EPR[USBPD_MAX_NB_EPRPDO] =
-   {
-     /* EPR PDO 1 */
-     (
-       USBPD_PDO_TYPE_FIXED                 | /* Fixed supply PDO            */
-
-       USBPD_PDO_SRC_FIXED_SET_VOLTAGE(28000U)        | /* Voltage in mV               */
-       USBPD_PDO_SRC_FIXED_SET_MAX_CURRENT(5000U)     | /* Max current in mA           */
-       USBPD_PDO_SRC_FIXED_PEAKCURRENT_EQUAL          | /* Peak Current info           */
-       USBPD_PDO_SRC_FIXED_EPR_SUPPORTED                /* EPR Mode Capable            */
-     ),
-     /* EPR PDO 2 */ (0x00000000U),
-     /* EPR PDO 3 */ (0x00000000U),
-     /* EPR PDO 4 */ (0x00000000U),
-     /* EPR PDO 5 */ (0x00000000U),
-     /* EPR PDO 6 */ (0x00000000U),
-   };
 /* USER CODE END functions */
-#endif
 
 #ifdef __cplusplus
 }

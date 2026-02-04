@@ -138,6 +138,7 @@ void UCPD1_2_IRQHandler(void)
 
   /* USER CODE END UCPD1_2_IRQn 0 */
   USBPD_PORT0_IRQHandler();
+  USBPD_PORT1_IRQHandler();
 
   /* USER CODE BEGIN UCPD1_2_IRQn 1 */
 

@@ -779,7 +779,6 @@ __weak int32_t BSP_USBPD_PWR_VBUSOff(uint32_t Instance)
   * @param  MaxOperatingCurrent the Max Operating Current (in mA)
   * @retval BSP status
   */
-
 __weak int32_t BSP_USBPD_PWR_VBUSSetVoltage_Fixed(uint32_t Instance,
                                            uint32_t VbusTargetInmv,
                                            uint32_t OperatingCurrent,
