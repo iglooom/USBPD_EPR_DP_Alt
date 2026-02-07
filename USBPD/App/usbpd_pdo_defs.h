@@ -36,7 +36,7 @@
 #define PORT0_NB_SOURCEPDO         4U   /* Number of Source PDOs (applicable for port 0)   */
 #define PORT0_NB_SINKPDO           0U   /* Number of Sink PDOs (applicable for port 0)     */
 #define PORT1_NB_SOURCEPDO         0U   /* Number of Source PDOs (applicable for port 1)   */
-#define PORT1_NB_SINKPDO           0U   /* Number of Sink PDOs (applicable for port 1)     */
+#define PORT1_NB_SINKPDO           1U   /* Number of Sink PDOs (applicable for port 1)     */
 /* USER CODE BEGIN Define */
 #define PORT0_NB_SOURCEPDO_EPR     1U   /* Number of EPR Source PDOs (applicable for port 0) */
 /* USER CODE END Define */
@@ -196,7 +196,21 @@ uint32_t PORT1_PDO_ListSRC[USBPD_MAX_NB_PDO] =
 /* Definition of Sink PDO for Port 1 */
 uint32_t PORT1_PDO_ListSNK[USBPD_MAX_NB_PDO] =
 {
-  /* PDO 1 */ (0x00000000U),
+  /* PDO 1 */
+  (
+    USBPD_PDO_TYPE_FIXED                 | /* Fixed supply PDO            */
+
+    USBPD_PDO_SNK_FIXED_SET_VOLTAGE(5000U)         | /* Voltage in mV               */
+    USBPD_PDO_SNK_FIXED_SET_OP_CURRENT(500U)     | /* Operating current in  mA            */
+
+    /* Common definitions applicable to all PDOs, defined only in PDO 1 */
+    USBPD_PDO_SNK_FIXED_FRS_NOT_SUPPORTED          | /* Fast Role Swap				 */
+    USBPD_PDO_SNK_FIXED_DRD_NOT_SUPPORTED          | /* Dual-Role Data              */
+    USBPD_PDO_SNK_FIXED_USBCOMM_NOT_SUPPORTED      | /* USB Communications          */
+    USBPD_PDO_SNK_FIXED_EXT_POWER_NOT_AVAILABLE    | /* External Power              */
+    USBPD_PDO_SNK_FIXED_HIGHERCAPAB_SUPPORTED   | /* Higher Capability           */
+    USBPD_PDO_SNK_FIXED_DRP_NOT_SUPPORTED            /* Dual-Role Power             */
+  ),
   /* PDO 2 */ (0x00000000U),
   /* PDO 3 */ (0x00000000U),
   /* PDO 4 */ (0x00000000U),

@@ -73,11 +73,11 @@ USBPD_SettingsTypeDef       DPM_Settings[USBPD_PORT_COUNT] =
     .PE_CapscounterSupport = USBPD_FALSE,       /* support caps counter                                    */
     .CAD_RoleToggle = USBPD_FALSE,               /* CAD role toggle                                         */
     .CAD_DefaultResistor = 0x02u,
-    .CAD_TryFeature = 0,              /* CAD try feature                                         */
+    .CAD_TryFeature = 2,              /* CAD try feature                                         */
     .CAD_AccesorySupport = USBPD_FALSE,         /* CAD accessory support                                   */
     .PE_PD3_Support.d =                           /*!< PD3 SUPPORT FEATURE                                              */
     {
-      .PE_UnchunkSupport                = USBPD_FALSE,  /* support Unchunked mode (valid only spec revision 3.0)   */
+      .PE_UnchunkSupport                = USBPD_TRUE,  /* support Unchunked mode (valid only spec revision 3.0)   */
       .PE_FastRoleSwapSupport           = USBPD_FALSE,   /* support fast role swap only spec revision 3.0            */
       .Is_GetPPSStatus_Supported        = USBPD_FALSE,  /*!< PPS message NOT supported by PE stack */
       .Is_SrcCapaExt_Supported          = USBPD_TRUE,  /*!< Source_Capabilities_Extended message supported or not by DPM */
@@ -89,6 +89,8 @@ USBPD_SettingsTypeDef       DPM_Settings[USBPD_PORT_COUNT] =
       .Is_SecurityRequest_Supported     = USBPD_FALSE,  /*!< Security_Response message supported or not by DPM */
       .Is_FirmUpdateRequest_Supported   = USBPD_FALSE,  /*!< Firmware update response message supported by PE */
       .Is_GetBattery_Supported          = USBPD_FALSE,  /*!< Get Battery Capabitity and Status messages supported by PE */
+      .Is_EPR_Supported_SRC             = USBPD_TRUE,
+      .Is_EPR_Supported_SNK             = USBPD_FALSE,
     },
 
     .CAD_SRCToggleTime = 0,                    /* uint8_t CAD_SRCToggleTime; */
@@ -107,15 +109,15 @@ USBPD_SettingsTypeDef       DPM_Settings[USBPD_PORT_COUNT] =
     .PE_CapscounterSupport = USBPD_FALSE,       /* support caps counter                                    */
     .CAD_RoleToggle = USBPD_FALSE,              /* CAD role toggle                                         */
     .CAD_DefaultResistor = 0x02u,
-    .CAD_TryFeature = 0,              /* CAD try feature                                         */
+    .CAD_TryFeature = 1,              /* CAD try feature                                         */
     .CAD_AccesorySupport = USBPD_FALSE,         /* CAD accessory support                                   */
     .PE_PD3_Support.d =                         /*!< PD3 SUPPORT FEATURE                                              */
     {
-      .PE_UnchunkSupport                = USBPD_FALSE,  /* support Unchunked mode (valid only spec revision 3.0)   */
+      .PE_UnchunkSupport                = USBPD_TRUE,  /* support Unchunked mode (valid only spec revision 3.0)   */
       .PE_FastRoleSwapSupport           = USBPD_FALSE,  /* support fast role swap only spec revision 3.0            */
       .Is_GetPPSStatus_Supported        = USBPD_FALSE,  /*!< PPS message NOT supported by PE stack */
-      .Is_SrcCapaExt_Supported          = USBPD_FALSE,  /*!< Source_Capabilities_Extended message supported or not by DPM */
-      .Is_Alert_Supported               = USBPD_FALSE,   /*!< Alert message supported or not by DPM */
+      .Is_SrcCapaExt_Supported          = USBPD_TRUE,  /*!< Source_Capabilities_Extended message supported or not by DPM */
+      .Is_Alert_Supported               = USBPD_TRUE,   /*!< Alert message supported or not by DPM */
       .Is_GetStatus_Supported           = USBPD_FALSE,   /*!< Status message supported or not by DPM (Is_Alert_Supported should be enabled) */
       .Is_GetManufacturerInfo_Supported = USBPD_FALSE,  /*!< Manufacturer_Info message supported or not by DPM */
       .Is_GetCountryCodes_Supported     = USBPD_FALSE,  /*!< Country_Codes message supported or not by DPM */
@@ -123,6 +125,8 @@ USBPD_SettingsTypeDef       DPM_Settings[USBPD_PORT_COUNT] =
       .Is_SecurityRequest_Supported     = USBPD_FALSE,  /*!< Security_Response message supported or not by DPM */
       .Is_FirmUpdateRequest_Supported   = USBPD_FALSE,  /*!< Firmware update response message supported by PE */
       .Is_GetBattery_Supported          = USBPD_FALSE,  /*!< Get Battery Capabitity and Status messages supported by PE */
+      .Is_EPR_Supported_SRC             = USBPD_FALSE,
+      .Is_EPR_Supported_SNK             = USBPD_TRUE,
     },
 
     .CAD_SRCToggleTime = 0,                    /* uint8_t CAD_SRCToggleTime; */

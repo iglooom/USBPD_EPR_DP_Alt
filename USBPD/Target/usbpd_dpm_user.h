@@ -129,6 +129,8 @@ typedef struct
 /* Exported define -----------------------------------------------------------*/
 /* USER CODE BEGIN Define */
 #define DPM_NO_SRC_PDO_FOUND   0xFFU /*!< No match found between Received SRC PDO and SNK capabilities */
+#define USBPD_PORT_SRC USBPD_PORT_0
+#define USBPD_PORT_SNK USBPD_PORT_1
 /* USER CODE END Define */
 
 /* Exported constants --------------------------------------------------------*/

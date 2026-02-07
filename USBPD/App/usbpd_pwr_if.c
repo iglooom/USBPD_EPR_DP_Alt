@@ -304,94 +304,140 @@ USBPD_StatusTypeDef USBPD_PWR_IF_Disable_VConn(uint8_t PortNum, CCxPin_TypeDef C
   */
 void USBPD_PWR_IF_GetPortPDOs(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef DataId, uint8_t *Ptr, uint32_t *Size)
 {
-  if (USBPD_PORT_0 == PortNum)
-  {
-    if (DataId == USBPD_CORE_DATATYPE_SRC_PDO)
-    {
-      *Size = PORT0_NB_SOURCEPDO;
-      memcpy(Ptr,PORT0_PDO_ListSRC, sizeof(uint32_t) * PORT0_NB_SOURCEPDO);
-    }
-    else
-    {
-      *Size = PORT0_NB_SINKPDO;
-      memcpy(Ptr,PORT0_PDO_ListSNK, sizeof(uint32_t) * PORT0_NB_SINKPDO);
-    }
-  }
-  else
-  {
-    if (DataId == USBPD_CORE_DATATYPE_SRC_PDO)
-    {
-      *Size = PORT1_NB_SOURCEPDO;
-      memcpy(Ptr,PORT1_PDO_ListSRC, sizeof(uint32_t) * PORT1_NB_SOURCEPDO);
-    }
-    else
-    {
-      *Size = PORT1_NB_SINKPDO;
-      memcpy(Ptr,PORT1_PDO_ListSNK, sizeof(uint32_t) * PORT1_NB_SINKPDO);
-    }
-  }
-/* USER CODE BEGIN USBPD_PWR_IF_GetPortPDOs */
   uint32_t   nbpdo, index, nb_valid_pdo = 0;
   uint32_t   *ptpdoarray = NULL;
   USBPD_PDO_TypeDef pdo_first;
   USBPD_PDO_TypeDef pdo;
 
-  /* Check if valid port */
-  if (USBPD_PORT_IsValid(PortNum))
-  {
-    /* According to type of PDO to be read, set pointer on values and nb of elements */
+  if (PortNum == USBPD_PORT_SRC) {
     switch (DataId)
     {
       case USBPD_CORE_DATATYPE_SRC_PDO :
-        nbpdo = *PWR_Port_PDO_Storage[PortNum].SourcePDO.NumberOfPDO;
-        ptpdoarray = PWR_Port_PDO_Storage[PortNum].SourcePDO.ListOfPDO;
-        /* Save the 1st PDO */
-        pdo_first.d32 = *ptpdoarray;
-        /* Reset unchunked bit if current revision is PD2.0*/
-        if (USBPD_SPECIFICATION_REV2 == DPM_Params[PortNum].PE_SpecRevision)
-        {
-          pdo_first.SRCFixedPDO.UnchunkedExtendedMessage  = USBPD_PDO_SRC_FIXED_UNCHUNK_NOT_SUPPORTED;
-        }
+        nbpdo = DPM_Ports[USBPD_PORT_SNK].DPM_NumberOfRcvSRCPDO;
+        ptpdoarray = DPM_Ports[USBPD_PORT_SNK].DPM_ListOfRcvSRCPDO;
         break;
-#if defined(USBPDCORE_EPR)
+
       case USBPD_CORE_DATATYPE_SRC_PDO_EPR :
-        nbpdo = *PWR_Port_PDO_Storage[PortNum].SourcePDO_EPR.NumberOfPDO;
-        ptpdoarray = PWR_Port_PDO_Storage[PortNum].SourcePDO_EPR.ListOfPDO;
-        pdo_first.d32 = *ptpdoarray;
+        nbpdo = DPM_Ports[USBPD_PORT_SNK].DPM_NumberOfRcvSRCPDO_EPR;
+        ptpdoarray = DPM_Ports[USBPD_PORT_SNK].DPM_ListOfRcvSRCPDO_EPR;
         break;
-#endif /* USBPDCORE_EPR */
 
       default:
         nbpdo = 0;
         break;
     }
-    /* Copy PDO data in output buffer */
     for (index = 0; index < nbpdo; index++)
     {
       pdo.d32 = *ptpdoarray;
-      /* Copy only PDO (and not APDO in case of current revision is PD2.0) */
-      if ((USBPD_SPECIFICATION_REV2 == DPM_Params[PortNum].PE_SpecRevision)
-         && (pdo.GenericPDO.PowerObject == USBPD_CORE_PDO_TYPE_APDO))
-      {
-      }
-      else
-      {
-        /* Copy 1st PDO as potentially FRS or UNCHUNKED bits have been reset */
-        if (0 == index)
-        {
-          (void)memcpy(Ptr, (uint8_t*)&pdo_first.d32, 4u);
-        }
-        else
-        {
-          (void)memcpy((Ptr + (nb_valid_pdo * 4u)), (uint8_t*)ptpdoarray, 4u);
-        }
+      /* Copy only Fixed PDO */
+
+      if (pdo.GenericPDO.PowerObject == USBPD_CORE_PDO_TYPE_FIXED) {
+        (void)memcpy((Ptr + (nb_valid_pdo * 4u)), (uint8_t*)ptpdoarray, 4u);
         nb_valid_pdo++;
       }
       ptpdoarray++;
     }
-    /* Set nb of read PDO (nb of u32 elements); */
     *Size = nb_valid_pdo;
   }
+
+  if (PortNum == USBPD_PORT_SNK) {
+    // if (DataId == USBPD_CORE_DATATYPE_SRC_PDO)
+    //  {
+    //    *Size = PORT0_NB_SOURCEPDO;
+    //    memcpy(Ptr,PORT0_PDO_ListSRC, sizeof(uint32_t) * PORT0_NB_SOURCEPDO);
+    //  }
+    //  else
+    //  {
+    //    *Size = PORT0_NB_SINKPDO;
+    //    memcpy(Ptr,PORT0_PDO_ListSNK, sizeof(uint32_t) * PORT0_NB_SINKPDO);
+    //  }
+  }
+//
+//   if (USBPD_PORT_0 == PortNum)
+//   {
+//     if (DataId == USBPD_CORE_DATATYPE_SRC_PDO)
+//     {
+//       *Size = PORT0_NB_SOURCEPDO;
+//       memcpy(Ptr,PORT0_PDO_ListSRC, sizeof(uint32_t) * PORT0_NB_SOURCEPDO);
+//     }
+//     else
+//     {
+//       *Size = PORT0_NB_SINKPDO;
+//       memcpy(Ptr,PORT0_PDO_ListSNK, sizeof(uint32_t) * PORT0_NB_SINKPDO);
+//     }
+//   }
+//   else
+//   {
+//     if (DataId == USBPD_CORE_DATATYPE_SRC_PDO)
+//     {
+//       *Size = PORT1_NB_SOURCEPDO;
+//       memcpy(Ptr,PORT1_PDO_ListSRC, sizeof(uint32_t) * PORT1_NB_SOURCEPDO);
+//     }
+//     else
+//     {
+//       *Size = PORT1_NB_SINKPDO;
+//       memcpy(Ptr,PORT1_PDO_ListSNK, sizeof(uint32_t) * PORT1_NB_SINKPDO);
+//     }
+//   }
+// /* USER CODE BEGIN USBPD_PWR_IF_GetPortPDOs */
+//
+//
+//   /* Check if valid port */
+//   if (USBPD_PORT_IsValid(PortNum))
+//   {
+//     /* According to type of PDO to be read, set pointer on values and nb of elements */
+//     switch (DataId)
+//     {
+//       case USBPD_CORE_DATATYPE_SRC_PDO :
+//         nbpdo = *PWR_Port_PDO_Storage[PortNum].SourcePDO.NumberOfPDO;
+//         ptpdoarray = PWR_Port_PDO_Storage[PortNum].SourcePDO.ListOfPDO;
+//         /* Save the 1st PDO */
+//         pdo_first.d32 = *ptpdoarray;
+//         /* Reset unchunked bit if current revision is PD2.0*/
+//         if (USBPD_SPECIFICATION_REV2 == DPM_Params[PortNum].PE_SpecRevision)
+//         {
+//           pdo_first.SRCFixedPDO.UnchunkedExtendedMessage  = USBPD_PDO_SRC_FIXED_UNCHUNK_NOT_SUPPORTED;
+//         }
+//         break;
+// #if defined(USBPDCORE_EPR)
+//       case USBPD_CORE_DATATYPE_SRC_PDO_EPR :
+//         nbpdo = *PWR_Port_PDO_Storage[PortNum].SourcePDO_EPR.NumberOfPDO;
+//         ptpdoarray = PWR_Port_PDO_Storage[PortNum].SourcePDO_EPR.ListOfPDO;
+//         pdo_first.d32 = *ptpdoarray;
+//         break;
+// #endif /* USBPDCORE_EPR */
+//
+//       default:
+//         nbpdo = 0;
+//         break;
+//     }
+//     /* Copy PDO data in output buffer */
+//     for (index = 0; index < nbpdo; index++)
+//     {
+//       pdo.d32 = *ptpdoarray;
+//       /* Copy only PDO (and not APDO in case of current revision is PD2.0) */
+//       if ((USBPD_SPECIFICATION_REV2 == DPM_Params[PortNum].PE_SpecRevision)
+//          && (pdo.GenericPDO.PowerObject == USBPD_CORE_PDO_TYPE_APDO))
+//       {
+//       }
+//       else
+//       {
+//         /* Copy 1st PDO as potentially FRS or UNCHUNKED bits have been reset */
+//         if (0 == index)
+//         {
+//           (void)memcpy(Ptr, (uint8_t*)&pdo_first.d32, 4u);
+//         }
+//         else
+//         {
+//           (void)memcpy((Ptr + (nb_valid_pdo * 4u)), (uint8_t*)ptpdoarray, 4u);
+//         }
+//         nb_valid_pdo++;
+//       }
+//       ptpdoarray++;
+//     }
+//     /* Set nb of read PDO (nb of u32 elements); */
+//     *Size = nb_valid_pdo;
+//   }
 /* USER CODE END USBPD_PWR_IF_GetPortPDOs */
 }
 

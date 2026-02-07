@@ -423,6 +423,6 @@ void    BSP_USBPD_PWR_EventCallback(uint32_t Instance);
 #ifdef __cplusplus
 }
 #endif
-uint32_t getVbusVoltage(void);
+uint32_t getVbusVoltage(uint32_t Instance);
 #endif /* USBPD_PWR_USER_H_ */
 

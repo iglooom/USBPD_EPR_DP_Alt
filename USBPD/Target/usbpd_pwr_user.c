@@ -28,6 +28,7 @@
 
 /* USER CODE BEGIN include */
 #include "main.h"
+#include "usbpd_dpm_user.h"
 /* USER CODE END include */
 
 /** @addtogroup BSP
@@ -760,6 +761,10 @@ __weak int32_t BSP_USBPD_PWR_VBUSOff(uint32_t Instance)
   }
   else
   {
+    if (Instance == USBPD_PORT_SRC) {
+      USBPD_DPM_RequestGotoMin(USBPD_PORT_SNK);
+      //USBPD_DPM_RequestMessageRequest(USBPD_PORT_SNK,1,5000);
+    }
     set_voltage = 0;
     HAL_GPIO_WritePin(VREG_EN_GPIO_Port, VREG_EN_Pin, GPIO_PIN_RESET);
     ret = BSP_ERROR_NONE;
@@ -926,7 +931,7 @@ __weak int32_t BSP_USBPD_PWR_VBUSGetVoltage(uint32_t Instance, uint32_t *pVoltag
   {
     ret = BSP_ERROR_WRONG_PARAM;
   }else {
-    *pVoltage = getVbusVoltage();
+    *pVoltage = getVbusVoltage(Instance);
   }
   //PWR_DEBUG_TRACE(Instance, "ADVICE: Update BSP_USBPD_PWR_VBUSGetVoltage");
   return ret;
@@ -1295,7 +1300,11 @@ __weak void BSP_USBPD_PWR_EventCallback(uint32_t Instance)
   */
 
 /* USER CODE BEGIN POWER_Private_Functions */
-uint32_t getVbusVoltage() {
+uint32_t getVbusVoltage(uint32_t Instance)
+{
+  if (Instance == USBPD_PORT_SRC) {
+    return 0;
+  }
 
   uint32_t val;
   val = __LL_ADC_CALC_DATA_TO_VOLTAGE(3300, LL_ADC_REG_ReadConversionData12(ADC1), LL_ADC_RESOLUTION_12B); /* mV */

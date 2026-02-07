@@ -653,14 +653,33 @@ extern USBPD_DPStatus_TypeDef sDP_Status[1];
 void StartDefaultTask(void const * argument)
 {
   /* USER CODE BEGIN 5 */
+  USBPD_StatusTypeDef _status;
   /* Infinite loop */
   for(;;)
   {
     HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
     osDelay(500);
     if (HAL_GPIO_ReadPin(USER_BTN_GPIO_Port, USER_BTN_Pin) == 0) {
-      sDP_Status->d.HPDState = !sDP_Status->d.HPDState;
-      USBPD_PE_SVDM_RequestAttention(0, 0, DISPLAY_PORT_SVID);
+      // sDP_Status->d.HPDState = !sDP_Status->d.HPDState;
+      // USBPD_PE_SVDM_RequestAttention(0, 0, DISPLAY_PORT_SVID);
+      USBPD_SNKRDO_TypeDef rdo;
+      USBPD_PDO_TypeDef  pdo;
+      rdo.d32 = 0;
+
+      uint8_t objPos = 1;
+      pdo.d32 = DPM_Ports[USBPD_PORT_SNK].DPM_ListOfRcvSRCPDO[objPos-1]; // PDO received from Source
+
+      rdo.FixedVariableRDO.ObjectPosition = objPos;
+      rdo.FixedVariableRDO.OperatingCurrentIn10mAunits  = 300;
+      rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits = 300;
+      rdo.FixedVariableRDO.CapabilityMismatch           = 1;
+      rdo.FixedVariableRDO.USBCommunicationsCapable     = USBPD_FALSE;
+      DPM_Ports[USBPD_PORT_SNK].DPM_RequestedCurrent           = 3000;
+      DPM_Ports[USBPD_PORT_SNK].DPM_RequestCopyPDO = pdo.d32;
+      rdo.FixedVariableRDO.EPR_Capable = 1;
+
+      _status = USBPD_PE_Send_Request(USBPD_PORT_SNK, rdo.d32, USBPD_CORE_PDO_TYPE_FIXED);
+      rdo.FixedVariableRDO.EPR_Capable = 1;
     }
   }
   /* USER CODE END 5 */
