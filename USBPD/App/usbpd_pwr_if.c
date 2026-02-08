@@ -306,10 +306,10 @@ void USBPD_PWR_IF_GetPortPDOs(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef D
 {
   uint32_t   nbpdo, index, nb_valid_pdo = 0;
   uint32_t   *ptpdoarray = NULL;
-  USBPD_PDO_TypeDef pdo_first;
   USBPD_PDO_TypeDef pdo;
 
-  if (PortNum == USBPD_PORT_SRC) {
+  if (PortNum == USBPD_PORT_SRC)
+  {
     switch (DataId)
     {
       case USBPD_CORE_DATATYPE_SRC_PDO :
@@ -331,8 +331,12 @@ void USBPD_PWR_IF_GetPortPDOs(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef D
       pdo.d32 = *ptpdoarray;
       /* Copy only Fixed PDO */
 
+      if (DataId == USBPD_CORE_DATATYPE_SRC_PDO && index == 0) {
+        pdo.SRCFixedPDO.DataRoleSwap = USBPD_TRUE;
+      }
+
       if (pdo.GenericPDO.PowerObject == USBPD_CORE_PDO_TYPE_FIXED) {
-        (void)memcpy((Ptr + (nb_valid_pdo * 4u)), (uint8_t*)ptpdoarray, 4u);
+        (void)memcpy((Ptr + (nb_valid_pdo * 4u)), (uint8_t*)&pdo.d32, 4u);
         nb_valid_pdo++;
       }
       ptpdoarray++;

@@ -416,29 +416,8 @@ void USBPD_DPM_GetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
       memcpy((uint8_t *)Ptr, (uint8_t *)&DPM_Ports[PortNum].DPM_RequestCopyPDO, *Size);
     break;
   case USBPD_CORE_DATATYPE_SNK_PDP_EPR:       /*!< Retrieve EPR Sink Operational PDP                    */
-      // *Size = 1;
-      // Ptr[0] = DPM_USER_Settings[PortNum].DPM_SNKExtendedCapa.EPRSinkOperationalPDP;
-      // if (Ptr[0] == 0U)
-      // {
-      //   Ptr[0] = DPM_USER_Settings[PortNum].DPM_SNKExtendedCapa.SinkOperationalPDP;
-      // }
-      // if (Ptr[0] == 0U)
-      // {
-      //   Ptr[0] = DPM_USER_EPR_SNK_OPERATIONAL_PDP;
-      // }
     break;
-//  case USBPD_CORE_PPS_STATUS:                 /*!< PPS Status message content                          */
-    // break;
-//  case USBPD_CORE_SNK_EXTENDED_CAPA:          /*!< Retrieve of Sink Extended capability message content*/
-    // break;
-//  case USBPD_CORE_INFO_STATUS:                /*!< Information status message content                  */
-    // break;
-//  case USBPD_CORE_MANUFACTURER_INFO:          /*!< Retrieve of Manufacturer info message content       */
-    // break;
-//  case USBPD_CORE_BATTERY_STATUS:             /*!< Retrieve of Battery status message content          */
-    // break;
-//  case USBPD_CORE_BATTERY_CAPABILITY:         /*!< Retrieve of Battery capability message content      */
-    // break;
+
   case USBPD_CORE_REVISION:
       *Size = sizeof(USBPD_RevisionDO_TypeDef);
       USBPD_RevisionDO_TypeDef rev =

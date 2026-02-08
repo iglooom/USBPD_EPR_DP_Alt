@@ -65,7 +65,7 @@ USBPD_SettingsTypeDef       DPM_Settings[USBPD_PORT_COUNT] =
     .PE_SupportedSOP = USBPD_SUPPORTED_SOP_SOP|USBPD_SUPPORTED_SOP_SOP1    , /* Supported SOP : SOP, SOP' SOP" SOP'Debug SOP"Debug */
     .PE_SpecRevision = USBPD_SPECIFICATION_REV3,/* spec revision value                                     */
     .PE_DefaultRole = USBPD_PORTPOWERROLE_SRC,  /* Default port role                                       */
-    .PE_RoleSwap = USBPD_FALSE,                  /* support port role swap                                  */
+    .PE_RoleSwap = USBPD_TRUE,                  /* support port role swap                                  */
     .PE_VDMSupport = USBPD_TRUE,
     .PE_RespondsToDiscovSOP = USBPD_TRUE,      /*!< Can respond successfully to a Discover Identity */
     .PE_AttemptsDiscovSOP = USBPD_TRUE,        /*!< Can send a Discover Identity */
@@ -74,7 +74,7 @@ USBPD_SettingsTypeDef       DPM_Settings[USBPD_PORT_COUNT] =
     .CAD_RoleToggle = USBPD_FALSE,               /* CAD role toggle                                         */
     .CAD_DefaultResistor = 0x02u,
     .CAD_TryFeature = 2,              /* CAD try feature                                         */
-    .CAD_AccesorySupport = USBPD_FALSE,         /* CAD accessory support                                   */
+    .CAD_AccesorySupport = USBPD_TRUE,         /* CAD accessory support                                   */
     .PE_PD3_Support.d =                           /*!< PD3 SUPPORT FEATURE                                              */
     {
       .PE_UnchunkSupport                = USBPD_TRUE,  /* support Unchunked mode (valid only spec revision 3.0)   */
@@ -155,7 +155,7 @@ USBPD_USER_SettingsTypeDef       DPM_USER_Settings[USBPD_PORT_COUNT] =
 {
   {
     .PE_DataSwap = USBPD_TRUE,                  /* support data swap                                       */
-    .PE_VconnSwap = USBPD_TRUE,                 /* support VCONN swap                                  */
+    .PE_VconnSwap = USBPD_FALSE,                 /* support VCONN swap                                  */
     .PE_DR_Swap_To_DFP = USBPD_FALSE,                  /*  Support of DR Swap to DFP                                  */
     .PE_DR_Swap_To_UFP = USBPD_TRUE,                  /*  Support of DR Swap to UFP                                  */
      .DPM_SNKExtendedCapa =                        /*!< SNK Extended Capability        */
