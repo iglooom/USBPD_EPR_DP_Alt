@@ -763,7 +763,6 @@ __weak int32_t BSP_USBPD_PWR_VBUSOff(uint32_t Instance)
   {
     if (Instance == USBPD_PORT_SRC) {
       USBPD_DPM_RequestGotoMin(USBPD_PORT_SNK);
-      //USBPD_DPM_RequestMessageRequest(USBPD_PORT_SNK,1,5000);
     }
     set_voltage = 0;
     HAL_GPIO_WritePin(VREG_EN_GPIO_Port, VREG_EN_Pin, GPIO_PIN_RESET);
